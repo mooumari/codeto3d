@@ -27,7 +27,7 @@ const FILES: &[(&str, &str)] = &[
     ("/__codeto3d__/src/view-page.ts", include_str!("../../../../packages/codeto3d/src/view-page.ts")),
     ("/__codeto3d__/guide/cheatsheet.md", include_str!("../../../../packages/codeto3d/guide/cheatsheet.md")),
     ("/__codeto3d__/guide/quickstart.md", include_str!("../../../../packages/codeto3d/guide/quickstart.md")),
-    ("/__codeto3d__/README.md", include_str!("../../../../README.md")),
+    ("/__codeto3d__/guide/reference.md", include_str!("../../../../packages/codeto3d/guide/reference.md")),
 ];
 
 const SHIM: &str = include_str!("shim.js");

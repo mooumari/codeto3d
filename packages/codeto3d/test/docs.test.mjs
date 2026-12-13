@@ -1,5 +1,5 @@
 // Run with `npm test` (builds the TypeScript first).
-// `codeto3d docs`: the cheatsheet, the quickstart and the API topics from the README.
+// `codeto3d docs`: the cheatsheet, the quickstart and the API topics from guide/reference.md.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { ALIASES, guide } from "../dist/guide.js";

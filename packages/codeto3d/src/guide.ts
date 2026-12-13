@@ -1,6 +1,6 @@
 // `codeto3d docs [topic]`: the cheatsheet, the quickstart, or one topic of the API
-// reference in full. The reference is the README's API section, split at its bold
-// headings ("**Paint:**", "**Objects** (...)"), so the details live in one place.
+// reference in full. The reference is guide/reference.md, split at its bold headings
+// ("**Paint:**", "**Objects** (...)"), so the details live in one place.
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
@@ -96,15 +96,11 @@ function slugOf(title: string): string {
     .replace(/^-|-$/g, "");
 }
 
-/** The API reference's topics, in README order. */
-function topics(readme: string): Topic[] {
-  const lines = readme.split("\n");
-  const start = lines.findIndex((l) => /^## API\b/.test(l));
-  if (start < 0) return [];
+/** The API reference's topics, in order. Text before the first topic is its introduction. */
+function topics(reference: string): Topic[] {
   const out: Topic[] = [];
   let cur: Topic | undefined;
-  for (const line of lines.slice(start + 1)) {
-    if (/^## /.test(line)) break;
+  for (const line of reference.split("\n")) {
     // "**Paint:** ..." or "**Objects** (separate parts ...):" starts a topic.
     const m = /^\*\*([A-Z][^*]{0,60}?):?\*\*/.exec(line);
     if (m) {
@@ -136,8 +132,8 @@ function list(all: Topic[]): string {
 export function guide(topic: string | undefined): { text: string } | { error: string } {
   const sheet = findFile("../guide/cheatsheet.md");
   const quick = findFile("../guide/quickstart.md");
-  const readme = findFile("../README.md", "../../../README.md");
-  const all = readme ? topics(readme) : [];
+  const reference = findFile("../guide/reference.md");
+  const all = reference ? topics(reference) : [];
   const footer = all.length
     ? `\n## Topics\n\nEach is printed in full by \`codeto3d docs <topic>\` (a word from it is enough:\n\`docs paint\`, \`docs rigging\`). Also: \`docs quickstart\`.\n\n${list(all)}`
     : "";
@@ -151,7 +147,7 @@ export function guide(topic: string | undefined): { text: string } | { error: st
     return { text: quick };
   }
   if (q === "cheatsheet" || q === "sheet") return guide(undefined);
-  if (!all.length) return { error: "the API reference (README.md) is missing from this installation" };
+  if (!all.length) return { error: "the API reference is missing from this installation (guide/reference.md)" };
   const want = ALIASES[q] ?? slugOf(q);
   const words = (t: Topic) => t.slug.split("-");
   const found =
