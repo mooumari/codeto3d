@@ -18,8 +18,17 @@ use serde_json::json;
 
 use crate::js;
 
-/// Where the page gets three.js.
-const THREE: &str = "https://cdn.jsdelivr.net/npm/three@0.187.0";
+/// three.js and the add-ons the page uses, bundled into one file by
+/// `scripts/vendor-three.mjs` and served by the viewer itself, so it works offline.
+const THREE_JS: &[u8] = include_bytes!("../assets/three.min.js");
+
+/// What the page imports; all of it is in the bundle.
+const THREE_IMPORTS: &[&str] = &[
+    "three",
+    "three/addons/controls/OrbitControls.js",
+    "three/addons/loaders/GLTFLoader.js",
+    "three/addons/environments/RoomEnvironment.js",
+];
 
 /// File types whose change means the model may have changed.
 const CODE: &[&str] = &["ts", "mts", "cts", "js", "mjs", "cjs"];
@@ -274,6 +283,7 @@ fn serve(sh: Arc<Shared>, mut stream: TcpStream) {
     let param = |k: &str| query.split('&').find_map(|kv| kv.split_once('=').filter(|(n, _)| *n == k).map(|(_, v)| decode(v)));
     match decode(path).as_str() {
         "/" => respond(&mut stream, "200 OK", "text/html; charset=utf-8", sh.page.as_bytes()),
+        "/three.js" => respond(&mut stream, "200 OK", "text/javascript; charset=utf-8", THREE_JS),
         "/model.glb" => match sh.s.lock().unwrap().glb.clone() {
             Some(g) => respond(&mut stream, "200 OK", "model/gltf-binary", &g),
             None => not_found(&mut stream),
@@ -357,7 +367,9 @@ pub fn view(input: &str, port: u16, open: bool) -> Result<(), String> {
     let tmp = std::env::temp_dir().join(format!("codeto3d-view-{}", std::process::id()));
     std::fs::create_dir_all(&tmp).map_err(|e| format!("could not make {}: {e}", tmp.display()))?;
     let name = file.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
-    let import_map = json!({ "imports": { "three": format!("{THREE}/build/three.module.js"), "three/addons/": format!("{THREE}/examples/jsm/") } });
+    // Every import the page makes resolves to the one bundled file.
+    let imports: serde_json::Map<_, _> = THREE_IMPORTS.iter().map(|&i| (i.to_string(), json!("/three.js"))).collect();
+    let import_map = json!({ "imports": imports });
     let page = js::view_page(&name, &import_map.to_string())?;
 
     // The first free port from `port` on.
@@ -420,4 +432,24 @@ pub fn view(input: &str, port: u16, open: bool) -> Result<(), String> {
         std::thread::spawn(move || serve(sh, stream));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// A new three.js import in the page must also be added to the bundle
+    /// (scripts/vendor-three.mjs) and to THREE_IMPORTS, or the viewer breaks.
+    #[test]
+    fn the_page_imports_only_what_is_bundled() {
+        let page = include_str!("../../../packages/codeto3d/src/view-page.ts");
+        for line in page.lines().filter(|l| l.starts_with("import ")) {
+            let from = line.split('"').nth(1).unwrap();
+            assert!(THREE_IMPORTS.contains(&from), "view-page.ts imports {from}, which is not bundled");
+        }
+        let bundle = std::str::from_utf8(THREE_JS).unwrap();
+        for name in ["OrbitControls", "GLTFLoader", "RoomEnvironment", "WebGLRenderer"] {
+            assert!(bundle.contains(&format!(" as {name}")), "the bundle does not export {name}");
+        }
+    }
 }

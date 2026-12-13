@@ -1897,7 +1897,6 @@ Known issues and follow-ups (not yet scheduled):
 - **Trig-heavy models run slower than in Node:** the built-in JS engine (QuickJS) is an
   interpreter. Most models evaluate in tens of milliseconds, but code that loops over
   thousands of `Math.sin`/`Math.cos` calls (the clock example: 1.9 s, Node 0.2 s) is slower.
-- **`codeto3d view` needs internet:** the page loads three.js from a CDN.
 - **Flaky test:** `bands_and_skins::a_weights_only_change_keeps_the_mesh` fails about one
   run in ten. It shares the on-disk object cache with earlier runs (its size comes from
   the process id), so a mesh kept by an earlier run can be found.

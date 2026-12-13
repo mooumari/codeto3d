@@ -21,6 +21,5 @@ Windows: download the `.zip` below and put `codeto3d.exe` on your PATH.
 - Model files can import `"codeto3d"` and your own files, not npm packages.
 - Code that loops over many thousands of `Math.sin`/`Math.cos` calls runs slower than in Node.
 - Details thinner than about one voxel can break into pieces (`inspect` reports pieces).
-- `codeto3d view` loads three.js from a CDN, so it needs internet.
 - macOS binaries are not signed: if macOS blocks the downloaded binary, run
   `xattr -d com.apple.quarantine ~/.local/bin/codeto3d` (the install script's `curl` download is not blocked).
