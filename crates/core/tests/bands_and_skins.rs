@@ -92,8 +92,11 @@ fn arm(size: f32, extra: Value) -> Value {
 /// the kept mesh would bend coarsely makes it again.
 #[test]
 fn a_weights_only_change_keeps_the_mesh() {
-    // A size of its own, so no other test's kept mesh is found.
-    let size = 1.0 + (std::process::id() % 997) as f32 * 1e-4;
+    // A size of its own (one of 100,000), so no kept mesh from another test or
+    // an earlier run is found: the last build below keeps the mesh made for the
+    // hard joint under the same key, and a later run starting from it failed.
+    let nanos = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).unwrap().subsec_nanos();
+    let size = 1.0 + ((nanos ^ std::process::id().wrapping_mul(2_654_435_761)) % 100_000) as f32 * 1e-6;
     let first = build(&parse(&arm(size, json!({"blend": 0.3 * size}))));
     let again = build(&parse(&arm(size, json!({"blend": 0.31 * size, "smooth": 3}))));
     assert_eq!(first[0].mesh.positions, again[0].mesh.positions, "the mesh was made again");

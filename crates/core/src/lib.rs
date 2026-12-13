@@ -407,7 +407,11 @@ fn skin_fits(sk: &ir::Skeleton, shape: &sdf::Sdf, k: &kept::Kept, path: &str) ->
     if std::env::var_os("CODETO3D_SKIN_DEBUG").is_some() {
         eprintln!("skin fits {path}: {new} edges newly too coarse (of {}; {} before)", k.mesh.indices.len(), was.len());
     }
-    new <= 2 + k.mesh.indices.len() / 2000
+    // Edges at the edge of "too coarse" flip either way with any change of
+    // weights (smoothing alone flipped 4 to 8 on a 330-triangle arm, past the
+    // old limit of 2, so a small rig was meshed again about one time in seven);
+    // a joint really too hard for the mesh adds about as many as there were.
+    new <= 2 + k.mesh.indices.len() / 2000 + was.len() / 8
 }
 
 fn object_key(scene: &Scene, obj: &ir::Object, textured: bool, inline_material: Option<&str>, mesh_only: bool) -> Option<(Vec<u8>, Vec<u8>)> {
