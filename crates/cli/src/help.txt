@@ -1,0 +1,79 @@
+codeto3d: build 3D models from code
+
+usage:
+  codeto3d build   <model.ts|scene.json> [-o out.glb|out.obj [--quads]] [--pose name]
+  codeto3d render  <model.ts|scene.json|file.glb> [-o out.png] [--size 384] [--views front,right,top,iso]
+                   [--source field|mesh|wireframe|weights|glb] [--pose name] [--bones] [--object name] [--zoom where [--clip]] [--layer name]
+  codeto3d inspect <model.ts|scene.json> [--summary] [--object name]
+  codeto3d compare <model.ts|scene.json> <picture.png|jpg> [-o out.png] [--view auto|front|yaw:pitch[:fov]]
+                   [--size 512] [--source field|mesh] [--pose name] [--object name]
+  codeto3d guides  <model.ts|scene.json> [-o folder] [--views front,right,back,left,top,iso] [--size 1024]
+  codeto3d check   <model.ts|scene.json> [--json] [--tolerance 0.002] [--near 0.05] [--pose name]
+                   [--only problems|overlaps,near,floating,below,...]
+  codeto3d query   <model.ts|scene.json> [--between a,b] [--ray x,y,z:dx,dy,dz [--only a,b]]
+                   [--closest name --point x,y,z] [--slide name --onto name [--dir x,y,z]]
+                   [--q '<json>'] [--tolerance 0.002] [--json]
+  codeto3d ir      <model.ts|scene.json> print the scene IR as JSON
+  codeto3d view    <model.ts|scene.json> [--port 5180] [--no-open]
+  codeto3d docs    [topic]   the cheatsheet (start here), "quickstart", or one topic in full
+  codeto3d init    [folder]  set a folder up for models: editor types, tsconfig.json, a first model
+
+A model file (.ts or .js) default-exports a scene, an object, a shape, or an array of them.
+It runs in the JavaScript engine built into codeto3d: nothing else to install. It can
+import "codeto3d" and its own files ("./parts.ts"), not npm packages. Scene JSON
+(codeto3d ir) works wherever a model file does.
+Views: front, back, left, right, top, bottom, iso, or any angle as yaw:pitch[:fov] in
+degrees (30:15 is a bit to the right and above; yaw 90 is the right side, pitch 90 looks
+straight down; fov is the lens angle, default 35, 0 for none). A side with a pitch works
+too: back:30. Negative angles are fine: --view -30:15.
+Compare: draws the model from the picture's angle (--view), lines its outline up with the
+object in the picture (plain or transparent background), and writes PICTURE | MODEL |
+DIFFERENCE with notes on where they differ, to model.picture.compare.png.
+--view auto searches for the picture's angle and lens; --view a,b,c tries each and
+draws the best.
+Source: field renders the exact shape; mesh and wireframe render the exported triangles;
+weights colors the mesh by skin weights, one color per bone; glb draws the exported
+file itself, baked pictures included (--object and --zoom work with it too).
+A .glb file: render draws any .glb as it is (--source glb or wireframe); --object and
+--zoom take its node names.
+Bones: draw each bone as a stick with a dot at its joint (weights always does).
+Object: show only this object (name, or path like car/wheel) and its children, zoomed to fit.
+Zoom: frame the picture on one spot of the scene, still drawing everything around it
+(like cropping a picture of the whole scene): a part name (set with .name()), an object
+(name or path), "object#part", a point and radius "x,y,z,r", or a box "x0,y0,z0,x1,y1,z1".
+Points and boxes are world coordinates in meters (where things are in the whole scene, after
+groups, positions and placing; inspect lists each object's "at"), framed on what is drawn
+inside them. --part is the same. Clip (with --zoom): leave out what is in front of the spot
+(it casts no shadow either), so a close-up of a wall is not hidden by the truck parked in
+front of it; it works with every source and with --pose.
+Layer: show one material layer's mask (wear, dirt or a layer's name): white where it shows.
+Guides: writes pictures for painting the model with an image tool (an AI one, say),
+into a folder (default <model>-guides): per view <view>.shaded.png (the preview),
+.color.png (the surface's own colors, no light), .normal.png, .depth.png,
+.material.png and .object.png (flat colors per material and object), and
+cameras.json with each camera exactly. Pictures painted from those views, saved as
+<view>.png in the folder, go back on the model with paint(fromViews(folder)).
+Summary: inspect prints a short text report (sizes, triangles, pieces, warnings)
+instead of the full JSON.
+Check: finds objects that overlap (how deep, and which way to move them apart),
+objects that almost touch, and objects that float with nothing under them. Gaps and
+depths are measured on the exact shapes, not the triangles. Names in the answers are
+object paths (car/wheel). --tolerance: closer than this counts as touching (default
+half a voxel). --near: the largest gap called a near miss.
+Query: asks one or more spatial questions. --between a,b: how far apart (or how deep
+they overlap). --ray from:dir: what a ray hits first, and where (--only limits it to
+some objects). --closest name --point x,y,z: the nearest surface point. --slide name
+--onto name: how far name can move (along --dir, default straight down) before it
+touches. Names can be object names, paths (car/wheel), or named parts (table#top).
+--q takes the questions as JSON, like '[{"between":["a","b"]}]'.
+View: shows the model in the browser (turn it with the mouse) and builds it again
+each time you save the file, or a code file in its folder. After each build it runs
+inspect and check: the page lists the objects and the problems (click one to fly to
+it), and clicking the model tells what you clicked. Buttons switch the look
+(clay, wireframe, x-ray, texture channels, bone weights), the view, the pose,
+the detail level and collision shapes, and measure or cut the model. Ctrl+C stops it.
+--no-open: only print the address, do not open a browser.
+Pose: a named skeleton pose. render shows the exported mesh deformed by it;
+build freezes skeletons in it (deformed meshes, no skins); check checks it.
+A scene with its own pose (scene(...).pose("kneel")) is rendered, built and
+checked in it by default; --pose rest shows it at rest.

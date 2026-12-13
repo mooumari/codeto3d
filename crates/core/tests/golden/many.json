@@ -1,0 +1,23 @@
+{
+  "objects": [
+    {
+      "path": "many",
+      "voxelSize": 0.02821,
+      "triangles": 39416,
+      "pieces": 225,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 6.845,
+      "size": [
+        4.3436,
+        4.3854,
+        4.4271
+      ],
+      "center": [
+        0.0472,
+        0.056,
+        -0.0143
+      ]
+    }
+  ]
+}

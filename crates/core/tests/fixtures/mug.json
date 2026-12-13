@@ -1,0 +1,95 @@
+{
+  "version": 2,
+  "objects": [
+    {
+      "name": "mug",
+      "shape": {
+        "op": "subtract",
+        "base": {
+          "op": "union",
+          "children": [
+            {
+              "op": "cylinder",
+              "radius": 0.045,
+              "height": 0.1,
+              "round": 0.004
+            },
+            {
+              "op": "transform",
+              "child": {
+                "op": "transform",
+                "child": {
+                  "op": "transform",
+                  "child": {
+                    "op": "torus",
+                    "majorRadius": 0.026,
+                    "minorRadius": 0.0065
+                  },
+                  "rotate": [
+                    90,
+                    0,
+                    0
+                  ]
+                },
+                "scale": [
+                  0.8,
+                  1,
+                  1
+                ]
+              },
+              "translate": [
+                0.045,
+                0,
+                0
+              ]
+            }
+          ],
+          "smooth": 0.008
+        },
+        "cuts": [
+          {
+            "op": "transform",
+            "child": {
+              "op": "cylinder",
+              "radius": 0.04,
+              "height": 0.1,
+              "round": 0
+            },
+            "translate": [
+              0,
+              0.005,
+              0
+            ]
+          }
+        ],
+        "smooth": 0.002
+      },
+      "material": {
+        "color": "#f4efe6",
+        "roughness": 0.3
+      },
+      "children": [
+        {
+          "name": "coffee",
+          "shape": {
+            "op": "cylinder",
+            "radius": 0.0397,
+            "height": 0.07,
+            "round": 0.001
+          },
+          "transform": {
+            "translate": [
+              0,
+              -0.006,
+              0
+            ]
+          },
+          "material": {
+            "color": "#4b2e1e",
+            "roughness": 0.1
+          }
+        }
+      ]
+    }
+  ]
+}

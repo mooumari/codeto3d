@@ -1,0 +1,547 @@
+{
+  "version": 2,
+  "materials": {
+    "skin": {
+      "color": "#6cc070",
+      "roughness": 0.7
+    },
+    "eye": {
+      "roughness": 0.1
+    },
+    "denim": {
+      "color": "#3b5b8c",
+      "roughness": 0.95
+    },
+    "ribbon": {
+      "color": "#d64545",
+      "roughness": 0.4
+    },
+    "felt": {
+      "color": "#33334d",
+      "roughness": 0.9
+    }
+  },
+  "defs": {
+    "shape0": {
+      "op": "material",
+      "child": {
+        "op": "union",
+        "children": [
+          {
+            "op": "color",
+            "child": {
+              "op": "sphere",
+              "radius": 0.065
+            },
+            "color": "#ffffff"
+          },
+          {
+            "op": "color",
+            "child": {
+              "op": "transform",
+              "child": {
+                "op": "sphere",
+                "radius": 0.0325
+              },
+              "translate": [
+                0,
+                0,
+                0.04
+              ]
+            },
+            "color": "#1d1d29"
+          }
+        ]
+      },
+      "material": "eye"
+    }
+  },
+  "objects": [
+    {
+      "name": "creature",
+      "shape": {
+        "op": "subtract",
+        "base": {
+          "op": "union",
+          "children": [
+            {
+              "op": "transform",
+              "child": {
+                "op": "ellipsoid",
+                "radii": [
+                  0.32,
+                  0.36,
+                  0.28
+                ]
+              },
+              "translate": [
+                0,
+                0.45,
+                0
+              ],
+              "name": "torso"
+            },
+            {
+              "op": "transform",
+              "child": {
+                "op": "sphere",
+                "radius": 0.26
+              },
+              "translate": [
+                0,
+                0.92,
+                0
+              ],
+              "name": "head"
+            },
+            {
+              "op": "mirror",
+              "child": {
+                "op": "union",
+                "children": [
+                  {
+                    "op": "capsule",
+                    "from": [
+                      0.15,
+                      0.3,
+                      0
+                    ],
+                    "to": [
+                      0.17,
+                      0.08,
+                      0.02
+                    ],
+                    "radius": 0.09
+                  },
+                  {
+                    "op": "transform",
+                    "child": {
+                      "op": "ellipsoid",
+                      "radii": [
+                        0.1,
+                        0.06,
+                        0.14
+                      ]
+                    },
+                    "translate": [
+                      0.17,
+                      0.05,
+                      0.05
+                    ]
+                  }
+                ],
+                "smooth": 0.05
+              },
+              "axes": "x",
+              "name": "legs"
+            },
+            {
+              "op": "mirror",
+              "child": {
+                "op": "capsule",
+                "from": [
+                  0.26,
+                  0.6,
+                  0
+                ],
+                "to": [
+                  0.42,
+                  0.4,
+                  0.08
+                ],
+                "radius": 0.06
+              },
+              "axes": "x",
+              "name": "arms"
+            },
+            {
+              "op": "mirror",
+              "child": {
+                "op": "transform",
+                "child": {
+                  "op": "transform",
+                  "child": {
+                    "op": "cone",
+                    "bottomRadius": 0.075,
+                    "topRadius": 0,
+                    "height": 0.2
+                  },
+                  "rotate": [
+                    0,
+                    0,
+                    -25
+                  ]
+                },
+                "translate": [
+                  0.17,
+                  1.14,
+                  0
+                ]
+              },
+              "axes": "x",
+              "name": "ears"
+            },
+            {
+              "op": "color",
+              "child": {
+                "op": "transform",
+                "child": {
+                  "op": "ellipsoid",
+                  "radii": [
+                    0.2,
+                    0.22,
+                    0.08
+                  ]
+                },
+                "translate": [
+                  0,
+                  0.42,
+                  0.22
+                ]
+              },
+              "color": "#f2e6c4",
+              "name": "belly"
+            }
+          ],
+          "smooth": 0.12
+        },
+        "cuts": [
+          {
+            "op": "capsule",
+            "from": [
+              -0.06,
+              0.85,
+              0.25
+            ],
+            "to": [
+              0.06,
+              0.85,
+              0.25
+            ],
+            "radius": 0.018
+          }
+        ],
+        "smooth": 0.015
+      },
+      "material": "skin",
+      "children": [
+        {
+          "name": "eye_l",
+          "shape": {
+            "op": "ref",
+            "def": "shape0"
+          },
+          "transform": {
+            "translate": [
+              0.09,
+              0.97,
+              0.215
+            ]
+          },
+          "attach": "neck"
+        },
+        {
+          "name": "eye_r",
+          "shape": {
+            "op": "ref",
+            "def": "shape0"
+          },
+          "transform": {
+            "translate": [
+              -0.09,
+              0.97,
+              0.215
+            ]
+          },
+          "attach": "neck"
+        },
+        {
+          "name": "shorts",
+          "shape": {
+            "op": "shell",
+            "child": {
+              "op": "intersect",
+              "children": [
+                {
+                  "op": "union",
+                  "children": [
+                    {
+                      "op": "transform",
+                      "child": {
+                        "op": "ellipsoid",
+                        "radii": [
+                          0.34,
+                          0.38,
+                          0.3
+                        ]
+                      },
+                      "translate": [
+                        0,
+                        0.45,
+                        0
+                      ]
+                    },
+                    {
+                      "op": "mirror",
+                      "child": {
+                        "op": "capsule",
+                        "from": [
+                          0.15,
+                          0.3,
+                          0
+                        ],
+                        "to": [
+                          0.17,
+                          0.08,
+                          0.02
+                        ],
+                        "radius": 0.11
+                      },
+                      "axes": "x"
+                    }
+                  ],
+                  "smooth": 0.12
+                },
+                {
+                  "op": "transform",
+                  "child": {
+                    "op": "box",
+                    "size": [
+                      0.9,
+                      0.2,
+                      0.9
+                    ],
+                    "round": 0
+                  },
+                  "translate": [
+                    0,
+                    0.27,
+                    0
+                  ]
+                }
+              ]
+            },
+            "thickness": 0.015
+          },
+          "material": "denim",
+          "followSkin": true
+        },
+        {
+          "name": "hat",
+          "shape": {
+            "op": "union",
+            "children": [
+              {
+                "op": "cylinder",
+                "radius": 0.22,
+                "height": 0.02,
+                "round": 0.008
+              },
+              {
+                "op": "transform",
+                "child": {
+                  "op": "cylinder",
+                  "radius": 0.14,
+                  "height": 0.16,
+                  "round": 0.01
+                },
+                "translate": [
+                  0,
+                  0.08,
+                  0
+                ]
+              },
+              {
+                "op": "material",
+                "child": {
+                  "op": "transform",
+                  "child": {
+                    "op": "cylinder",
+                    "radius": 0.143,
+                    "height": 0.03,
+                    "round": 0
+                  },
+                  "translate": [
+                    0,
+                    0.025,
+                    0
+                  ]
+                },
+                "material": "ribbon"
+              }
+            ]
+          },
+          "transform": {
+            "translate": [
+              0.02,
+              1.15,
+              0
+            ],
+            "rotate": [
+              0,
+              0,
+              -8
+            ]
+          },
+          "material": "felt",
+          "attach": "neck"
+        }
+      ],
+      "skeleton": {
+        "bones": [
+          {
+            "name": "hips",
+            "head": [
+              0,
+              0.35,
+              0
+            ],
+            "tail": [
+              0,
+              0.65,
+              0
+            ],
+            "parts": [
+              "torso",
+              "belly"
+            ]
+          },
+          {
+            "name": "neck",
+            "head": [
+              0,
+              0.72,
+              0
+            ],
+            "tail": [
+              0,
+              1.1,
+              0
+            ],
+            "parent": "hips",
+            "parts": [
+              "head",
+              "ears"
+            ]
+          },
+          {
+            "name": "arm_l",
+            "head": [
+              0.26,
+              0.6,
+              0
+            ],
+            "tail": [
+              0.42,
+              0.4,
+              0.08
+            ],
+            "parent": "hips",
+            "parts": [
+              "arms"
+            ]
+          },
+          {
+            "name": "arm_r",
+            "head": [
+              -0.26,
+              0.6,
+              0
+            ],
+            "tail": [
+              -0.42,
+              0.4,
+              0.08
+            ],
+            "parent": "hips",
+            "parts": [
+              "arms"
+            ]
+          },
+          {
+            "name": "leg_l",
+            "head": [
+              0.15,
+              0.3,
+              0
+            ],
+            "tail": [
+              0.17,
+              0.05,
+              0.05
+            ],
+            "parent": "hips",
+            "parts": [
+              "legs"
+            ]
+          },
+          {
+            "name": "leg_r",
+            "head": [
+              -0.15,
+              0.3,
+              0
+            ],
+            "tail": [
+              -0.17,
+              0.05,
+              0.05
+            ],
+            "parent": "hips",
+            "parts": [
+              "legs"
+            ]
+          }
+        ],
+        "poses": {
+          "wave": {
+            "arm_l": {
+              "rotate": [
+                0,
+                0,
+                110
+              ]
+            },
+            "neck": {
+              "rotate": [
+                0,
+                0,
+                -15
+              ]
+            }
+          },
+          "walk": {
+            "leg_l": {
+              "rotate": [
+                35,
+                0,
+                0
+              ]
+            },
+            "leg_r": {
+              "rotate": [
+                -35,
+                0,
+                0
+              ]
+            },
+            "arm_l": {
+              "rotate": [
+                -30,
+                0,
+                0
+              ]
+            },
+            "arm_r": {
+              "rotate": [
+                30,
+                0,
+                0
+              ]
+            }
+          }
+        }
+      }
+    }
+  ]
+}

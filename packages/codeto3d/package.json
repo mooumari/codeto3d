@@ -1,0 +1,44 @@
+{
+  "name": "codeto3d",
+  "version": "0.1.0",
+  "description": "Build 3D models from code: math shapes, booleans and blends, exported to glTF.",
+  "type": "module",
+  "license": "MIT",
+  "bin": {
+    "codeto3d": "bin/codeto3d.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./node": {
+      "types": "./dist/node.d.ts",
+      "default": "./dist/node.js"
+    }
+  },
+  "files": [
+    "bin",
+    "dist",
+    "wasm",
+    "guide",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build:wasm": "wasm-pack build ../../crates/wasm --release --target nodejs --out-dir ../../packages/codeto3d/wasm --out-name codeto3d_wasm --no-pack && node ../../scripts/mark-wasm-cjs.cjs",
+    "build:ts": "tsc -p tsconfig.json",
+    "build:docs": "node -e \"require('fs').copyFileSync('../../README.md', 'README.md')\"",
+    "build": "npm run build:wasm && npm run build:ts && npm run build:docs",
+    "test": "tsc -p tsconfig.json && node --test \"test/*.test.mjs\""
+  },
+  "engines": {
+    "node": ">=22.18"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "typescript": "^5.7.2"
+  }
+}

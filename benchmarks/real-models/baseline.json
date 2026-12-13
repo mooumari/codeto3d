@@ -1,0 +1,508 @@
+{
+  "when": "2026-12-06T23:45:43.291Z",
+  "engine": ".",
+  "commit": "8954bd5 Scoreboard: measure how close each mesh looks to the true shape",
+  "totals": {
+    "models": 16,
+    "failed": 0,
+    "buildSeconds": 167.8,
+    "triangles": 1131610,
+    "glbKB": 76329,
+    "warnings": 7
+  },
+  "results": [
+    {
+      "name": "cake",
+      "ok": true,
+      "errors": [],
+      "inspectSeconds": 3,
+      "objects": 3,
+      "triangles": 18046,
+      "pieces": 11,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "warnings": [],
+      "size": [
+        0.33,
+        0.133,
+        0.33
+      ],
+      "quality": {
+        "offMax": 1.66,
+        "offMean": 0.105,
+        "offBad": 0.16,
+        "lightMean": 1.18,
+        "light99": 10,
+        "lightBad": 0.96,
+        "materialWrong": 0
+      },
+      "buildSeconds": 4,
+      "glbKB": 1923,
+      "renderSeconds": 4.6,
+      "picture": "cake.png"
+    },
+    {
+      "name": "chair",
+      "ok": true,
+      "errors": [],
+      "inspectSeconds": 2.5,
+      "objects": 2,
+      "triangles": 7898,
+      "pieces": 2,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "warnings": [],
+      "size": [
+        0.45,
+        0.909,
+        0.476
+      ],
+      "quality": {
+        "offMax": 1.34,
+        "offMean": 0.069,
+        "offBad": 0.04,
+        "lightMean": 1.36,
+        "light99": 18,
+        "lightBad": 3.23,
+        "materialWrong": 0
+      },
+      "buildSeconds": 3.4,
+      "glbKB": 1920,
+      "renderSeconds": 4.1,
+      "picture": "chair.png"
+    },
+    {
+      "name": "character",
+      "ok": true,
+      "errors": [],
+      "inspectSeconds": 4.9,
+      "objects": 8,
+      "triangles": 18296,
+      "pieces": 9,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "warnings": [],
+      "size": [
+        0.564,
+        1.77,
+        0.371
+      ],
+      "quality": {
+        "offMax": 3.56,
+        "offMean": 0.278,
+        "offBad": 0.32,
+        "lightMean": 1.83,
+        "light99": 11,
+        "lightBad": 1.27,
+        "materialWrong": 0
+      },
+      "buildSeconds": 7.4,
+      "glbKB": 2812,
+      "renderSeconds": 9,
+      "picture": "character.png"
+    },
+    {
+      "name": "cloth-dining",
+      "ok": true,
+      "errors": [],
+      "inspectSeconds": 16.2,
+      "objects": 8,
+      "triangles": 96342,
+      "pieces": 8,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "warnings": [],
+      "size": [
+        1.147,
+        0.912,
+        1.821
+      ],
+      "quality": {
+        "offMax": 8.2,
+        "offMean": 0.108,
+        "offBad": 0.07,
+        "lightMean": 0.98,
+        "light99": 18.5,
+        "lightBad": 2.59,
+        "materialWrong": 0
+      },
+      "buildSeconds": 7.5,
+      "glbKB": 8179,
+      "renderSeconds": 8.4,
+      "picture": "cloth-dining.png"
+    },
+    {
+      "name": "creature",
+      "ok": true,
+      "errors": [],
+      "inspectSeconds": 0.6,
+      "objects": 5,
+      "triangles": 3370,
+      "pieces": 4,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "warnings": [],
+      "size": [
+        0.962,
+        1.35,
+        0.598
+      ],
+      "quality": {
+        "offMax": 1.85,
+        "offMean": 0.31,
+        "offBad": 0.35,
+        "lightMean": 2.31,
+        "light99": 12.75,
+        "lightBad": 2.18,
+        "materialWrong": 0.01,
+        "colorMean": 0.0011,
+        "colorWrong": 0.01
+      },
+      "buildSeconds": 0.5,
+      "glbKB": 106,
+      "renderSeconds": 0.9,
+      "picture": "creature.png"
+    },
+    {
+      "name": "headphones",
+      "ok": true,
+      "errors": [],
+      "inspectSeconds": 1.2,
+      "objects": 1,
+      "triangles": 8760,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "warnings": [],
+      "size": [
+        0.22,
+        0.212,
+        0.089
+      ],
+      "quality": {
+        "offMax": 2.47,
+        "offMean": 0.332,
+        "offBad": 2.16,
+        "lightMean": 1.69,
+        "light99": 10,
+        "lightBad": 0.82,
+        "materialWrong": 0
+      },
+      "buildSeconds": 1.7,
+      "glbKB": 1057,
+      "renderSeconds": 2.1,
+      "picture": "headphones.png"
+    },
+    {
+      "name": "house",
+      "ok": true,
+      "errors": [],
+      "inspectSeconds": 5,
+      "objects": 7,
+      "triangles": 5258,
+      "pieces": 14,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "warnings": [],
+      "size": [
+        6.5,
+        5.751,
+        6.051
+      ],
+      "quality": {
+        "offMax": 1.27,
+        "offMean": 0.003,
+        "offBad": 0,
+        "lightMean": 0.08,
+        "light99": 0.25,
+        "lightBad": 0.28,
+        "materialWrong": 0
+      },
+      "buildSeconds": 7,
+      "glbKB": 2328,
+      "renderSeconds": 8,
+      "picture": "house.png"
+    },
+    {
+      "name": "kettle",
+      "ok": true,
+      "errors": [],
+      "inspectSeconds": 4.2,
+      "objects": 2,
+      "triangles": 4044,
+      "pieces": 3,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "warnings": [],
+      "size": [
+        0.283,
+        0.274,
+        0.209
+      ],
+      "quality": {
+        "offMax": 1.47,
+        "offMean": 0.312,
+        "offBad": 0.13,
+        "lightMean": 0.99,
+        "light99": 7.75,
+        "lightBad": 0.44,
+        "materialWrong": 0
+      },
+      "buildSeconds": 4.6,
+      "glbKB": 521,
+      "renderSeconds": 5,
+      "picture": "kettle.png"
+    },
+    {
+      "name": "kiez-laden",
+      "ok": true,
+      "errors": [],
+      "inspectSeconds": 55.4,
+      "objects": 36,
+      "triangles": 653220,
+      "pieces": 29,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "warnings": [
+        "plants/plant_front_left: removed 3 loose crumb(s) smaller than 2 voxels, at [-3.6598, 0.3614, 3.1679], [-3.5704, 0.3941, 3.1888], [-3.9467, 0.45, 3.325]: a part there is thinner than the grid can show (make it thicker or use a smaller voxelSize)",
+        "plants/plant_corner: removed 1 loose crumb(s) smaller than 2 voxels, at [-3.5365, 0.3847, -3.1591]: a part there is thinner than the grid can show (make it thicker or use a smaller voxelSize)"
+      ],
+      "size": [
+        9.656,
+        3.721,
+        8.574
+      ],
+      "quality": {
+        "offMax": 7.04,
+        "offMean": 0.05,
+        "offBad": 0.06,
+        "lightMean": 0.78,
+        "light99": 14.5,
+        "lightBad": 1.89,
+        "materialWrong": 0.03,
+        "colorMean": 0.0003,
+        "colorWrong": 0.1
+      },
+      "buildSeconds": 44.1,
+      "glbKB": 29501,
+      "renderSeconds": 48.3,
+      "picture": "kiez-laden.png"
+    },
+    {
+      "name": "phone",
+      "ok": true,
+      "errors": [],
+      "inspectSeconds": 3.9,
+      "objects": 1,
+      "triangles": 7022,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "warnings": [],
+      "size": [
+        0.074,
+        0.147,
+        0.01
+      ],
+      "quality": {
+        "offMax": 1.24,
+        "offMean": 0.053,
+        "offBad": 0.06,
+        "lightMean": 0.88,
+        "light99": 10.5,
+        "lightBad": 1.17,
+        "materialWrong": 0.3
+      },
+      "buildSeconds": 4.4,
+      "glbKB": 642,
+      "renderSeconds": 4.9,
+      "picture": "phone.png"
+    },
+    {
+      "name": "potted-plant",
+      "ok": true,
+      "errors": [],
+      "inspectSeconds": 10.3,
+      "objects": 3,
+      "triangles": 51744,
+      "pieces": 3,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "warnings": [],
+      "size": [
+        0.392,
+        0.511,
+        0.384
+      ],
+      "quality": {
+        "offMax": 4.89,
+        "offMean": 0.184,
+        "offBad": 0.23,
+        "lightMean": 0.86,
+        "light99": 9.75,
+        "lightBad": 0.95,
+        "materialWrong": 0
+      },
+      "buildSeconds": 10.5,
+      "glbKB": 4684,
+      "renderSeconds": 11.1,
+      "picture": "potted-plant.png"
+    },
+    {
+      "name": "roadster",
+      "ok": true,
+      "errors": [],
+      "inspectSeconds": 38.5,
+      "objects": 12,
+      "triangles": 198662,
+      "pieces": 40,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "warnings": [
+        "driver/monkey_head: object is made of 3 separate pieces that do not touch, or touch only along a line or at a point: 57962 triangles at [-0.3187, 1.3984, -0.4433] size [0.4827, 0.4973, 0.4965]; 126 triangles at [-0.4671, 1.356, -0.2526] size [0.0214, 0.0244, 0.0173]; 122 triangles at [-0.3339, 1.356, -0.2144] size [0.0209, 0.0241, 0.0222]. If they are meant to be apart (a pair of eyes), say so with pieces(3); otherwise move or grow parts until they overlap",
+        "driver/monkey_head: 8 hollow space(s) sealed inside the solid, which no one can see but cost triangles: 90 triangles at [-0.4989, 1.4795, -0.3724] size [0.0206, 0.0082, 0.0572]; 80 triangles at [-0.5047, 1.4544, -0.3688] size [0.0219, 0.0138, 0.0578]; 80 triangles at [-0.2461, 1.4321, -0.2874] size [0.0455, 0.0232, 0.0397]; 80 triangles at [-0.2436, 1.4797, -0.2991] size [0.0456, 0.0084, 0.0416]. Usually a cut that sits fully inside, or a part inside another that was subtracted",
+        "driver/monkey_head: removed 5 loose crumb(s) smaller than 2 voxels, at [-0.1673, 1.3394, -0.3862], [-0.4252, 1.485, -0.3568], [-0.4205, 1.4835, -0.3555], [-0.3069, 1.485, -0.323], [-0.3037, 1.485, -0.3217]: a part there is thinner than the grid can show (make it thicker or use a smaller voxelSize)",
+        "driver/monkey_body: object is made of 13 separate pieces that do not touch, or touch only along a line or at a point: 48736 triangles at [-0.3327, 0.9465, -0.3322] size [0.5744, 0.6901, 0.6876]; 124 triangles at [-0.3498, 0.7834, -0.3822] size [0.0122, 0.0041, 0.0052]; 116 triangles at [-0.3498, 0.8452, -0.3647] size [0.0125, 0.004, 0.0055]; 112 triangles at [-0.3558, 0.8349, -0.3667] size [0.012, 0.004, 0.005]; 110 triangles at [-0.3498, 0.8246, -0.3691] size [0.012, 0.004, 0.005]; 104 triangles at [-0.3558, 0.7731, -0.3865] size [0.012, 0.004, 0.005]; and 7 more. If they are meant to be apart (a pair of eyes), say so with pieces(13); otherwise move or grow parts until they overlap",
+        "driver/monkey_body: 2 hollow space(s) sealed inside the solid, which no one can see but cost triangles: 124 triangles at [-0.3602, 1.0598, -0.3893] size [0.0401, 0.0072, 0.0066]; 104 triangles at [-0.4006, 0.7734, -0.4403] size [0.1342, 0.0268, 0.0607]. Usually a cut that sits fully inside, or a part inside another that was subtracted"
+      ],
+      "size": [
+        1.891,
+        1.647,
+        3.884
+      ],
+      "quality": {
+        "offMax": 5.07,
+        "offMean": 0.211,
+        "offBad": 0.39,
+        "lightMean": 1.59,
+        "light99": 10.25,
+        "lightBad": 1.03,
+        "materialWrong": 0.03
+      },
+      "buildSeconds": 44.6,
+      "glbKB": 15975,
+      "renderSeconds": 45.7,
+      "picture": "roadster.png"
+    },
+    {
+      "name": "sneaker",
+      "ok": true,
+      "errors": [],
+      "inspectSeconds": 16.8,
+      "objects": 4,
+      "triangles": 20980,
+      "pieces": 15,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "warnings": [],
+      "size": [
+        0.099,
+        0.124,
+        0.286
+      ],
+      "quality": {
+        "offMax": 1.91,
+        "offMean": 0.183,
+        "offBad": 0.42,
+        "lightMean": 1.76,
+        "light99": 11.25,
+        "lightBad": 1.35,
+        "materialWrong": 0
+      },
+      "buildSeconds": 18.8,
+      "glbKB": 2776,
+      "renderSeconds": 19.4,
+      "picture": "sneaker.png"
+    },
+    {
+      "name": "sword",
+      "ok": true,
+      "errors": [],
+      "inspectSeconds": 4.1,
+      "objects": 1,
+      "triangles": 30068,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "warnings": [],
+      "size": [
+        0.209,
+        0.885,
+        0.033
+      ],
+      "quality": {
+        "offMax": 3.14,
+        "offMean": 0.106,
+        "offBad": 1.01,
+        "lightMean": 2.07,
+        "light99": 13.5,
+        "lightBad": 1.57,
+        "materialWrong": 0
+      },
+      "buildSeconds": 4.1,
+      "glbKB": 1813,
+      "renderSeconds": 4.8,
+      "picture": "sword.png"
+    },
+    {
+      "name": "table-lamp",
+      "ok": true,
+      "errors": [],
+      "inspectSeconds": 3.4,
+      "objects": 3,
+      "triangles": 7138,
+      "pieces": 3,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "warnings": [],
+      "size": [
+        0.317,
+        0.495,
+        0.317
+      ],
+      "quality": {
+        "offMax": 1.31,
+        "offMean": 0.258,
+        "offBad": 0.11,
+        "lightMean": 0.65,
+        "light99": 6.75,
+        "lightBad": 0.48,
+        "materialWrong": 0
+      },
+      "buildSeconds": 4.1,
+      "glbKB": 1902,
+      "renderSeconds": 4.5,
+      "picture": "table-lamp.png"
+    },
+    {
+      "name": "tea-tin",
+      "ok": true,
+      "errors": [],
+      "inspectSeconds": 0.8,
+      "objects": 2,
+      "triangles": 762,
+      "pieces": 2,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "warnings": [],
+      "size": [
+        0.12,
+        0.172,
+        0.09
+      ],
+      "quality": {
+        "offMax": 1.04,
+        "offMean": 0.065,
+        "offBad": 0.01,
+        "lightMean": 0.98,
+        "light99": 11,
+        "lightBad": 1.61,
+        "materialWrong": 0
+      },
+      "buildSeconds": 1.1,
+      "glbKB": 190,
+      "renderSeconds": 1.6,
+      "picture": "tea-tin.png"
+    }
+  ]
+}

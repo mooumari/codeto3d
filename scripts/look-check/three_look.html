@@ -1,0 +1,56 @@
+<!doctype html>
+<meta charset="utf-8">
+<style>html,body{margin:0;background:#e8eaec}canvas{display:block}</style>
+<script type="importmap">{"imports":{"three":"/three/build/three.module.js","three/addons/":"/three/examples/jsm/"}}</script>
+<script type="module">
+// Draws a .glb the way a typical three.js app would (room light, neutral tone
+// mapping), then sends the picture back to look.mjs.
+//   look.html?f=<file.glb>&out=<picture name>&size=512&yaw=35&pitch=24&fov=35
+import * as THREE from "three";
+import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+const q = new URLSearchParams(location.search);
+const num = (k, d) => (q.has(k) ? Number(q.get(k)) : d);
+const size = num("size", 512), yaw = num("yaw", 35.5), pitch = num("pitch", 23.6), fov = num("fov", 35);
+const send = (body) => fetch("/shot?out=" + encodeURIComponent(q.get("out")), { method: "POST", body });
+const fail = (e) => send("error: " + e);
+try {
+  const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  r.setSize(size, size);
+  const tm = q.get("tm") || "neutral";
+  r.toneMapping = { agx: THREE.AgXToneMapping, neutral: THREE.NeutralToneMapping, aces: THREE.ACESFilmicToneMapping, none: THREE.NoToneMapping }[tm];
+  document.body.appendChild(r.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xe8eaec);
+  scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+  const cam = new THREE.PerspectiveCamera(fov, 1, 0.001, 1000);
+  new GLTFLoader().load("/glb/" + q.get("f"), async (g) => {
+    try {
+      scene.add(g.scene);
+      const box = new THREE.Box3().setFromObject(g.scene);
+      const c = box.getCenter(new THREE.Vector3());
+      const rad = box.getSize(new THREE.Vector3()).length() / 2;
+      const y = (yaw * Math.PI) / 180, p = (pitch * Math.PI) / 180;
+      const d = new THREE.Vector3(Math.sin(y) * Math.cos(p), Math.sin(p), Math.cos(y) * Math.cos(p));
+      const dist = (rad / Math.sin((fov * Math.PI) / 360)) * 1.06;
+      cam.position.copy(c).addScaledVector(d, dist);
+      if (Math.abs(Math.cos(p)) < 1e-3) cam.up.set(-Math.sin(y), 0, -Math.cos(y)).multiplyScalar(Math.sign(p));
+      cam.near = dist * 0.01; cam.far = dist * 10; cam.updateProjectionMatrix();
+      cam.lookAt(c);
+      // Upload every texture before the picture that counts.
+      await r.compileAsync(scene, cam);
+      g.scene.traverse((o) => {
+        for (const m of [o.material].flat().filter(Boolean)) for (const v of Object.values(m)) if (v && v.isTexture) r.initTexture(v);
+      });
+      r.render(scene, cam);
+      await new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(ok)));
+      r.render(scene, cam);
+      r.domElement.toBlob((b) => send(b).then(() => (document.title = "done")), "image/png");
+    } catch (e) {
+      fail(e);
+    }
+  }, undefined, fail);
+} catch (e) {
+  fail(e);
+}
+</script>

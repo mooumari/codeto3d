@@ -1,0 +1,21 @@
+[package]
+name = "codeto3d-cli"
+description = "Native command line for codeto3d"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "codeto3d"
+path = "src/main.rs"
+
+[dependencies]
+codeto3d-core = { path = "../core" }
+clap = { version = "4", features = ["derive"] }
+serde_json = "1"
+mimalloc = { version = "0.1", default-features = false }
+# Runs model files (.ts) without Node: QuickJS, oxc to strip the types, and
+# libm for Math that gives the same bits on every computer.
+rquickjs = { version = "0.14", features = ["loader", "array-buffer"] }
+oxc = { version = "0.159", features = ["transformer", "codegen", "semantic", "isolated_declarations"] }
+libm = "0.2"

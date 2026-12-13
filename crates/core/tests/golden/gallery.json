@@ -1,0 +1,308 @@
+{
+  "objects": [
+    {
+      "path": "sphere",
+      "voxelSize": 0.04379,
+      "triangles": 154,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.261,
+      "size": [
+        0.8137,
+        0.7981,
+        0.8071
+      ],
+      "center": [
+        -0.0001,
+        0.0038,
+        0.0002
+      ]
+    },
+    {
+      "path": "box",
+      "voxelSize": 0.04379,
+      "triangles": 144,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.331,
+      "size": [
+        0.7019,
+        0.7027,
+        0.7021
+      ],
+      "center": [
+        1.1,
+        -0.0001,
+        0.0002
+      ]
+    },
+    {
+      "path": "cylinder",
+      "voxelSize": 0.04379,
+      "triangles": 158,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.301,
+      "size": [
+        0.7081,
+        0.8028,
+        0.7044
+      ],
+      "center": [
+        2.2021,
+        0.0,
+        -0.0002
+      ]
+    },
+    {
+      "path": "capsule",
+      "voxelSize": 0.04379,
+      "triangles": 100,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.1011,
+      "size": [
+        0.8702,
+        0.963,
+        0.367
+      ],
+      "center": [
+        3.3005,
+        -0.0053,
+        -0.0011
+      ]
+    },
+    {
+      "path": "cone",
+      "voxelSize": 0.04379,
+      "triangles": 58,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.1503,
+      "size": [
+        0.7985,
+        0.8008,
+        0.8014
+      ],
+      "center": [
+        0.0015,
+        -1.0997,
+        -0.0033
+      ]
+    },
+    {
+      "path": "torus",
+      "voxelSize": 0.04379,
+      "triangles": 190,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.0574,
+      "size": [
+        0.8096,
+        0.7576,
+        0.4175
+      ],
+      "center": [
+        1.0951,
+        -1.0951,
+        0.0019
+      ]
+    },
+    {
+      "path": "ellipsoid",
+      "voxelSize": 0.04379,
+      "triangles": 120,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.1367,
+      "size": [
+        0.9132,
+        0.501,
+        0.6009
+      ],
+      "center": [
+        2.1992,
+        -1.1011,
+        -0.0056
+      ]
+    },
+    {
+      "path": "smoothUnion",
+      "voxelSize": 0.04379,
+      "triangles": 148,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.1445,
+      "size": [
+        0.9619,
+        0.609,
+        0.5783
+      ],
+      "center": [
+        3.2951,
+        -1.0783,
+        0.0004
+      ]
+    },
+    {
+      "path": "subtract",
+      "voxelSize": 0.01035,
+      "triangles": 1338,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.03547,
+      "size": [
+        0.7005,
+        0.703,
+        0.7
+      ],
+      "center": [
+        0.0,
+        -2.2,
+        0.0
+      ]
+    },
+    {
+      "path": "intersect",
+      "voxelSize": 0.04379,
+      "triangles": 734,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.2436,
+      "size": [
+        0.6499,
+        0.6499,
+        0.6499
+      ],
+      "center": [
+        1.1,
+        -2.2,
+        0.0
+      ]
+    },
+    {
+      "path": "shell+cut",
+      "voxelSize": 0.016,
+      "triangles": 502,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.04066,
+      "size": [
+        0.8029,
+        0.4515,
+        0.7997
+      ],
+      "center": [
+        2.1993,
+        -2.3756,
+        0.0015
+      ]
+    },
+    {
+      "path": "twist",
+      "voxelSize": 0.04379,
+      "triangles": 124,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.07101,
+      "size": [
+        0.4159,
+        0.8011,
+        0.4294
+      ],
+      "center": [
+        3.2981,
+        -2.2005,
+        -0.0012
+      ]
+    },
+    {
+      "path": "bend",
+      "voxelSize": 0.04379,
+      "triangles": 62,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.02154,
+      "size": [
+        0.7364,
+        0.3089,
+        0.2505
+      ],
+      "center": [
+        -0.0,
+        -3.3898,
+        -0.0002
+      ]
+    },
+    {
+      "path": "repeat",
+      "voxelSize": 0.04379,
+      "triangles": 328,
+      "pieces": 9,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.02593,
+      "size": [
+        0.6938,
+        0.6983,
+        0.1949
+      ],
+      "center": [
+        1.0967,
+        -3.3,
+        0.0012
+      ]
+    },
+    {
+      "path": "mirror",
+      "voxelSize": 0.04379,
+      "triangles": 130,
+      "pieces": 2,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.02929,
+      "size": [
+        0.865,
+        0.7735,
+        0.1684
+      ],
+      "center": [
+        2.1975,
+        -3.3022,
+        -0.0001
+      ]
+    },
+    {
+      "path": "displace",
+      "voxelSize": 0.04379,
+      "triangles": 680,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.1799,
+      "size": [
+        0.7325,
+        0.7356,
+        0.7191
+      ],
+      "center": [
+        3.2959,
+        -3.3035,
+        -0.0025
+      ]
+    }
+  ]
+}

@@ -1,0 +1,99 @@
+{
+  "objects": [
+    {
+      "path": "creature",
+      "voxelSize": 0.008775,
+      "triangles": 1730,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.2418,
+      "size": [
+        0.962,
+        1.2535,
+        0.5984
+      ],
+      "center": [
+        -0.0004,
+        0.6038,
+        0.0202
+      ]
+    },
+    {
+      "path": "creature/eye_l",
+      "voxelSize": 0.008775,
+      "triangles": 152,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.001123,
+      "size": [
+        0.1293,
+        0.1319,
+        0.1389
+      ],
+      "center": [
+        0.0905,
+        0.9696,
+        0.2189
+      ]
+    },
+    {
+      "path": "creature/eye_r",
+      "voxelSize": 0.008775,
+      "triangles": 152,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.001123,
+      "size": [
+        0.1293,
+        0.1319,
+        0.1389
+      ],
+      "center": [
+        -0.0895,
+        0.9696,
+        0.2189
+      ]
+    },
+    {
+      "path": "creature/shorts",
+      "voxelSize": 0.008775,
+      "triangles": 558,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.01225,
+      "size": [
+        0.6707,
+        0.2006,
+        0.5869
+      ],
+      "center": [
+        -0.0006,
+        0.2697,
+        0.0007
+      ]
+    },
+    {
+      "path": "creature/hat",
+      "voxelSize": 0.008775,
+      "triangles": 910,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.01221,
+      "size": [
+        0.4372,
+        0.2146,
+        0.4404
+      ],
+      "center": [
+        0.0197,
+        1.2181,
+        0.0003
+      ]
+    }
+  ]
+}

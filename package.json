@@ -1,0 +1,19 @@
+{
+  "name": "codeto3d-workspace",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "npm run build -w codeto3d",
+    "check:examples": "tsc -p examples/tsconfig.json",
+    "check:three": "node scripts/import-check/three.mjs examples/rigged.ts",
+    "check:blender": "node scripts/import-check/blender.mjs examples/rigged.ts",
+    "check:look": "node scripts/look-check/look.mjs examples/rigged.ts"
+  },
+  "devDependencies": {
+    "gltf-validator": "^2.0.0-dev.3.10",
+    "three": "^0.187.0"
+  }
+}

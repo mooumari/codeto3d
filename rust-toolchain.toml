@@ -1,0 +1,4 @@
+# The embedded TypeScript compiler (oxc) needs Rust 1.98 or newer.
+[toolchain]
+channel = "1.100.0"
+targets = ["wasm32-unknown-unknown"]

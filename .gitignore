@@ -1,0 +1,11 @@
+target/
+node_modules/
+dist/
+packages/codeto3d/wasm/
+out/
+*.glb
+*.png
+.DS_Store
+bench/out/
+!crates/core/tests/golden/*.png
+packages/codeto3d/README.md

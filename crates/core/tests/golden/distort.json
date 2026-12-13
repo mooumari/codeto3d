@@ -1,0 +1,61 @@
+{
+  "objects": [
+    {
+      "path": "twist",
+      "voxelSize": 0.007907,
+      "triangles": 12778,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.1438,
+      "size": [
+        1.2014,
+        2.0011,
+        1.2016
+      ],
+      "center": [
+        -0.0,
+        0.0,
+        0.0001
+      ]
+    },
+    {
+      "path": "bumpy",
+      "voxelSize": 0.008371,
+      "triangles": 22366,
+      "pieces": 3,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 1.478,
+      "size": [
+        1.6027,
+        1.6153,
+        1.6422
+      ],
+      "center": [
+        2.0006,
+        -0.0072,
+        0.0157
+      ]
+    },
+    {
+      "path": "bent",
+      "voxelSize": 0.005768,
+      "triangles": 398,
+      "pieces": 1,
+      "openEdges": 0,
+      "nonManifoldEdges": 0,
+      "volume": 0.01602,
+      "size": [
+        0.8127,
+        0.7169,
+        0.4001
+      ],
+      "center": [
+        -2.0001,
+        -0.3379,
+        0.0
+      ]
+    }
+  ]
+}

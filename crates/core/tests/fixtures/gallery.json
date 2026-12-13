@@ -1,0 +1,459 @@
+{
+  "version": 2,
+  "settings": {
+    "resolution": 96
+  },
+  "objects": [
+    {
+      "name": "sphere",
+      "shape": {
+        "op": "color",
+        "child": {
+          "op": "sphere",
+          "radius": 0.4
+        },
+        "color": "#e8604c"
+      },
+      "transform": {
+        "translate": [
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "box",
+      "shape": {
+        "op": "color",
+        "child": {
+          "op": "box",
+          "size": [
+            0.7,
+            0.7,
+            0.7
+          ],
+          "round": 0.08
+        },
+        "color": "#f2a541"
+      },
+      "transform": {
+        "translate": [
+          1.1,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "cylinder",
+      "shape": {
+        "op": "color",
+        "child": {
+          "op": "cylinder",
+          "radius": 0.35,
+          "height": 0.8,
+          "round": 0.05
+        },
+        "color": "#f3d35c"
+      },
+      "transform": {
+        "translate": [
+          2.2,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "capsule",
+      "shape": {
+        "op": "color",
+        "child": {
+          "op": "capsule",
+          "from": [
+            -0.25,
+            -0.3,
+            0
+          ],
+          "to": [
+            0.25,
+            0.3,
+            0
+          ],
+          "radius": 0.18
+        },
+        "color": "#8bc34a"
+      },
+      "transform": {
+        "translate": [
+          3.3000000000000003,
+          0,
+          0
+        ]
+      }
+    },
+    {
+      "name": "cone",
+      "shape": {
+        "op": "color",
+        "child": {
+          "op": "cone",
+          "bottomRadius": 0.4,
+          "topRadius": 0.05,
+          "height": 0.8
+        },
+        "color": "#3fb6a8"
+      },
+      "transform": {
+        "translate": [
+          0,
+          -1.1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "torus",
+      "shape": {
+        "op": "color",
+        "child": {
+          "op": "transform",
+          "child": {
+            "op": "torus",
+            "majorRadius": 0.3,
+            "minorRadius": 0.1
+          },
+          "rotate": [
+            70,
+            0,
+            0
+          ]
+        },
+        "color": "#4a90d9"
+      },
+      "transform": {
+        "translate": [
+          1.1,
+          -1.1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "ellipsoid",
+      "shape": {
+        "op": "color",
+        "child": {
+          "op": "ellipsoid",
+          "radii": [
+            0.45,
+            0.25,
+            0.3
+          ]
+        },
+        "color": "#7e6bc9"
+      },
+      "transform": {
+        "translate": [
+          2.2,
+          -1.1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "smoothUnion",
+      "shape": {
+        "op": "color",
+        "child": {
+          "op": "union",
+          "children": [
+            {
+              "op": "transform",
+              "child": {
+                "op": "sphere",
+                "radius": 0.28
+              },
+              "translate": [
+                -0.2,
+                0,
+                0
+              ]
+            },
+            {
+              "op": "transform",
+              "child": {
+                "op": "sphere",
+                "radius": 0.22
+              },
+              "translate": [
+                0.25,
+                0.1,
+                0
+              ]
+            }
+          ],
+          "smooth": 0.25
+        },
+        "color": "#e8604c"
+      },
+      "transform": {
+        "translate": [
+          3.3000000000000003,
+          -1.1,
+          0
+        ]
+      }
+    },
+    {
+      "name": "subtract",
+      "shape": {
+        "op": "color",
+        "child": {
+          "op": "subtract",
+          "base": {
+            "op": "box",
+            "size": [
+              0.7,
+              0.7,
+              0.7
+            ],
+            "round": 0.05
+          },
+          "cuts": [
+            {
+              "op": "sphere",
+              "radius": 0.45
+            }
+          ]
+        },
+        "color": "#f2a541"
+      },
+      "transform": {
+        "translate": [
+          0,
+          -2.2,
+          0
+        ]
+      }
+    },
+    {
+      "name": "intersect",
+      "shape": {
+        "op": "color",
+        "child": {
+          "op": "intersect",
+          "children": [
+            {
+              "op": "box",
+              "size": [
+                0.65,
+                0.65,
+                0.65
+              ],
+              "round": 0
+            },
+            {
+              "op": "sphere",
+              "radius": 0.42
+            }
+          ]
+        },
+        "color": "#f3d35c"
+      },
+      "transform": {
+        "translate": [
+          1.1,
+          -2.2,
+          0
+        ]
+      }
+    },
+    {
+      "name": "shell+cut",
+      "shape": {
+        "op": "color",
+        "child": {
+          "op": "subtract",
+          "base": {
+            "op": "shell",
+            "child": {
+              "op": "sphere",
+              "radius": 0.4
+            },
+            "thickness": 0.04
+          },
+          "cuts": [
+            {
+              "op": "transform",
+              "child": {
+                "op": "box",
+                "size": [
+                  1,
+                  0.5,
+                  1
+                ],
+                "round": 0
+              },
+              "translate": [
+                0,
+                0.3,
+                0
+              ]
+            }
+          ]
+        },
+        "color": "#8bc34a"
+      },
+      "transform": {
+        "translate": [
+          2.2,
+          -2.2,
+          0
+        ]
+      }
+    },
+    {
+      "name": "twist",
+      "shape": {
+        "op": "color",
+        "child": {
+          "op": "twist",
+          "child": {
+            "op": "box",
+            "size": [
+              0.3,
+              0.8,
+              0.3
+            ],
+            "round": 0
+          },
+          "degreesPerUnit": 120
+        },
+        "color": "#3fb6a8"
+      },
+      "transform": {
+        "translate": [
+          3.3000000000000003,
+          -2.2,
+          0
+        ]
+      }
+    },
+    {
+      "name": "bend",
+      "shape": {
+        "op": "color",
+        "child": {
+          "op": "bend",
+          "child": {
+            "op": "box",
+            "size": [
+              0.8,
+              0.12,
+              0.25
+            ],
+            "round": 0
+          },
+          "degreesPerUnit": 90
+        },
+        "color": "#4a90d9"
+      },
+      "transform": {
+        "translate": [
+          0,
+          -3.3000000000000003,
+          0
+        ]
+      }
+    },
+    {
+      "name": "repeat",
+      "shape": {
+        "op": "color",
+        "child": {
+          "op": "repeat",
+          "child": {
+            "op": "sphere",
+            "radius": 0.09
+          },
+          "spacing": [
+            0.25,
+            0.25,
+            0.25
+          ],
+          "count": [
+            3,
+            3,
+            1
+          ]
+        },
+        "color": "#7e6bc9"
+      },
+      "transform": {
+        "translate": [
+          1.1,
+          -3.3000000000000003,
+          0
+        ]
+      }
+    },
+    {
+      "name": "mirror",
+      "shape": {
+        "op": "color",
+        "child": {
+          "op": "mirror",
+          "child": {
+            "op": "capsule",
+            "from": [
+              0.1,
+              -0.3,
+              0
+            ],
+            "to": [
+              0.35,
+              0.3,
+              0
+            ],
+            "radius": 0.08
+          },
+          "axes": "x"
+        },
+        "color": "#e8604c"
+      },
+      "transform": {
+        "translate": [
+          2.2,
+          -3.3000000000000003,
+          0
+        ]
+      }
+    },
+    {
+      "name": "displace",
+      "shape": {
+        "op": "color",
+        "child": {
+          "op": "displace",
+          "child": {
+            "op": "sphere",
+            "radius": 0.35
+          },
+          "amplitude": 0.04,
+          "frequency": 8,
+          "seed": 0
+        },
+        "color": "#f2a541"
+      },
+      "transform": {
+        "translate": [
+          3.3000000000000003,
+          -3.3000000000000003,
+          0
+        ]
+      }
+    }
+  ]
+}
