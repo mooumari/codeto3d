@@ -14,7 +14,7 @@ codeto3d render model.ts
 codeto3d view model.ts  # live 3D view in the browser, rebuilds on save
 ```
 
-Windows: download the `.zip` below and put `codeto3d.exe` on your PATH.
+Windows (PowerShell): `irm https://raw.githubusercontent.com/mooumari/codeto3d/master/install.ps1 | iex`, or download the `.zip` below and put `codeto3d.exe` on your PATH.
 
 **Known limits**
 

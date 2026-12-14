@@ -12,8 +12,14 @@ On macOS or Linux:
 curl -fsSL https://raw.githubusercontent.com/mooumari/codeto3d/master/install.sh | sh
 ```
 
-On Windows, download the `.zip` from https://github.com/mooumari/codeto3d/releases and
-put `codeto3d.exe` on your PATH. Or build it from source with Rust:
+On Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/mooumari/codeto3d/master/install.ps1 | iex
+```
+
+Or download the `.zip` from https://github.com/mooumari/codeto3d/releases and put
+`codeto3d.exe` on your PATH. Or build it from source with Rust:
 `git clone https://github.com/mooumari/codeto3d.git && cd codeto3d && cargo install --path crates/cli`.
 
 Check it works: `codeto3d help`.

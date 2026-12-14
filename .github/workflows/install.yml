@@ -1,0 +1,45 @@
+# The install scripts, run as a user would, against the newest release.
+name: Install
+
+on:
+  push:
+    branches: [master]
+    paths: ["install.sh", "install.ps1", ".github/workflows/install.yml"]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: install.ps1 (Windows PowerShell 5.1)
+        shell: powershell
+        run: |
+          .\install.ps1
+          codeto3d --version
+          $u = [Environment]::GetEnvironmentVariable('Path', 'User')
+          if (-not ($u -split ';' -contains (Join-Path $env:LOCALAPPDATA 'codeto3d\bin'))) { throw 'not on the user PATH' }
+          .\install.ps1   # again: replaces the program, adds no second PATH entry
+          $n = @([Environment]::GetEnvironmentVariable('Path', 'User') -split ';' | Where-Object { $_ -like '*codeto3d*' }).Count
+          if ($n -ne 1) { throw "PATH has $n codeto3d entries" }
+      - name: install.ps1 (PowerShell 7, piped like the README)
+        shell: pwsh
+        run: |
+          $env:CODETO3D_DIR = "$env:RUNNER_TEMP\c3d"
+          Get-Content -Raw .\install.ps1 | Invoke-Expression
+          & "$env:RUNNER_TEMP\c3d\codeto3d.exe" inspect examples/creature.ts --summary
+
+  unix:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: install.sh
+        run: |
+          sh install.sh
+          ~/.local/bin/codeto3d --version
+          ~/.local/bin/codeto3d inspect examples/creature.ts --summary

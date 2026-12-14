@@ -10,7 +10,7 @@ dir="${CODETO3D_DIR:-$HOME/.local/bin}"
 case "$(uname -s)" in
   Darwin) os="apple-darwin" ;;
   Linux) os="unknown-linux-gnu" ;;
-  *) echo "codeto3d: no ready build for $(uname -s); on Windows, download the .zip from https://github.com/$repo/releases" >&2; exit 1 ;;
+  *) echo "codeto3d: no ready build for $(uname -s); on Windows, in PowerShell: irm https://raw.githubusercontent.com/$repo/master/install.ps1 | iex" >&2; exit 1 ;;
 esac
 case "$(uname -m)" in
   arm64 | aarch64) arch="aarch64" ;;

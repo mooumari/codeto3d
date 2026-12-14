@@ -40,8 +40,14 @@ macOS and Linux:
 curl -fsSL https://raw.githubusercontent.com/mooumari/codeto3d/master/install.sh | sh
 ```
 
-Windows: download the `.zip` from [releases](https://github.com/mooumari/codeto3d/releases)
-and put `codeto3d.exe` on your PATH. From source: see [CONTRIBUTING.md](CONTRIBUTING.md).
+Windows (PowerShell):
+
+```powershell
+irm https://raw.githubusercontent.com/mooumari/codeto3d/master/install.ps1 | iex
+```
+
+Or download the `.zip` from [releases](https://github.com/mooumari/codeto3d/releases) and put
+`codeto3d.exe` on your PATH. From source: see [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## A first model
 
