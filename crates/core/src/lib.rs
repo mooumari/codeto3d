@@ -6,6 +6,7 @@ pub mod band;
 pub mod bounds;
 pub mod color;
 pub mod compare;
+pub mod flip;
 pub mod look;
 mod font;
 pub mod gltf;
@@ -2211,6 +2212,13 @@ fn build_object_counted(
         }
         None => (mesh, field, packed),
     };
+    // Flat sides re-cut into well-shaped triangles (same points, same count).
+    // Not with textures: there a triangle's material is what covers most of
+    // it, and a reshaped triangle could be mostly another one's.
+    let mut mesh = mesh;
+    if !textured {
+        flip::improve(&mut mesh);
+    }
     let skin_coarse = match (&obj.skeleton, &mesh_at) {
         (Some(sk), Some(_)) => skin_coarse(sk, shape_all, &mesh, cell, &path).unwrap_or_default(),
         _ => Vec::new(),

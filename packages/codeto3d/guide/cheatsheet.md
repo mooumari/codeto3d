@@ -154,8 +154,13 @@ export default scene(
 - `.position()`, `.rotation()`, `.scale()`, `.material()`, `.add(...)`.
 - Detail: the scene defaults to 160 voxels across its largest side.
   `.voxelSize(m)` on an object for finer detail (details thinner than about 1.5 voxels
-  break up). Round edges by about a voxel or more, or leave them sharp: thinner bevels
-  cost a strip of tiny triangles along every edge. `.tolerance(m)`, `.maxTriangles(n)`, `.lods(0.4, 0.1)`, `.collision("auto")`.
+  break up). `.tolerance(m)`, `.maxTriangles(n)`, `.lods(0.4, 0.1)`, `.collision("auto")`.
+- Rounded edges decide the triangle count. Sharp (round 0) costs nothing; a round of
+  2 voxels or more simplifies to a few rows; under about one voxel is the worst case: it
+  is lit like a sharp edge but leaves a strip of tiny triangles along the whole edge
+  (78 laptop keys rounded by one voxel: 26,670 triangles; sharp: 6,102). Leave small,
+  many parts (keys, bolts, tiles) sharp, and round only what is seen up close.
+  `.maxTriangles(n)` caps the count by letting the surface move (it says how far).
 - Textures: `settings({ textures: true })` or `.textureSize(2048)` on one object bakes
   color, normal and roughness pictures (needed for fine painted lines in the .glb).
 - Placing by contact: `.onTop("table")`, `.against("wall", [-1, 0, 0])`, `.drop()`,

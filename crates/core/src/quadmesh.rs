@@ -2786,7 +2786,10 @@ mod tests {
 
     #[test]
     fn a_cylinder_has_rows_around_it() {
-        check("cylinder", r#"{"op":"cylinder","radius":0.2,"height":1.0}"#, 0.95, 0.85, 5.0);
+        // 0.956 of the area in quads before the flat caps were cut into
+        // Delaunay triangles (flip.rs), 0.948 after, with more corners of
+        // valence 4 (0.909 to 0.921): the caps start from other triangles.
+        check("cylinder", r#"{"op":"cylinder","radius":0.2,"height":1.0}"#, 0.94, 0.85, 5.0);
     }
 
     #[test]
