@@ -55,9 +55,11 @@ Known issues and follow-ups (not yet scheduled):
 - **CI:** `.github/workflows/ci.yml` runs `cargo test`, the WASM and TypeScript build,
   the example type-check and the three.js import check on Windows, macOS and Linux.
   `.github/workflows/release.yml` builds the binaries when a `v*` tag is pushed.
-- **Trig-heavy models run slower than in Node:** the built-in JS engine (QuickJS) is an
-  interpreter. Most models evaluate in tens of milliseconds, but code that loops over
-  thousands of `Math.sin`/`Math.cos` calls (the clock example: 1.9 s, Node 0.2 s) is slower.
+- **Heavy loops run slower than in Node:** the built-in JS engine (QuickJS) is an
+  interpreter. Most models evaluate in tens of milliseconds. `Math` functions are plain
+  native calls (about 20 ns each) and `curve()`'s inner loop runs in Rust (same bits as
+  the TypeScript), so the clock example takes 0.5 s (was 1.9 s; Node 0.2 s). A model's
+  own loops over hundreds of thousands of steps are still several times slower than Node.
 - **Native engine from the npm CLI:** in a source checkout, the CLI uses
   `target/release/codeto3d` when it is at least as new as the WebAssembly build (about
   20x faster: the WebAssembly runs on one thread). `CODETO3D_NATIVE=path` picks a binary,

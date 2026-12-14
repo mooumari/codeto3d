@@ -389,17 +389,159 @@ fn install(ctx: &Ctx<'_>) -> rquickjs::Result<()> {
         o => o.to_string(),
     })?)?;
     h.set("print", Function::new(ctx.clone(), |s: String| eprintln!("{s}"))?)?;
-    let m = Object::new(ctx.clone())?;
-    macro_rules! one {
-        ($($n:ident),*) => { $( m.set(stringify!($n), Function::new(ctx.clone(), |x: f64| libm::$n(x))?)?; )* };
-    }
-    one!(sin, cos, tan, asin, acos, atan, exp, log, log10, log2, expm1, log1p, sinh, cosh, tanh, asinh, acosh, atanh, cbrt);
-    m.set("atan2", Function::new(ctx.clone(), |y: f64, x: f64| libm::atan2(y, x))?)?;
-    m.set("pow", Function::new(ctx.clone(), |x: f64, y: f64| libm::pow(x, y))?)?;
-    h.set("math", m)?;
+    h.set("math", math(ctx)?)?;
+    h.set("curveSpan", Function::new(ctx.clone(), curve_span)?)?;
     ctx.globals().set("__host", h)?;
     ctx.eval::<(), _>(SHIM)?;
     Ok(())
+}
+
+/// Math from Rust (libm, ports of fdlibm), so every computer gives the same bits.
+///
+/// Made as plain QuickJS functions, not through rquickjs's `Function::new`: that
+/// path costs several times the math itself per call, and outlines made with
+/// `curve()` (or a model's own loops) call these hundreds of thousands of times.
+fn math<'js>(ctx: &Ctx<'js>) -> rquickjs::Result<Object<'js>> {
+    use rquickjs::qjs::{self, JSContext, JSValue};
+    use std::ffi::{c_int, CStr};
+
+    type Raw = unsafe extern "C" fn(*mut JSContext, JSValue, c_int, *mut JSValue) -> JSValue;
+    // A number from an argument, as `+x` would give it (QuickJS fills missing
+    // arguments, up to the function's length, with undefined).
+    unsafe fn arg(ctx: *mut JSContext, argv: *mut JSValue, i: usize) -> Option<f64> {
+        let mut x = 0.0;
+        (unsafe { qjs::JS_ToFloat64(ctx, &mut x, *argv.add(i)) } >= 0).then_some(x)
+    }
+    let m = Object::new(ctx.clone())?;
+    let set = |name: &CStr, f: Raw, len: c_int| -> rquickjs::Result<()> {
+        // SAFETY: a new function value owned by the returned Value.
+        let v = unsafe {
+            let raw = qjs::JS_NewCFunction2(ctx.as_raw().as_ptr(), Some(f), name.as_ptr(), len, qjs::JSCFunctionEnum_JS_CFUNC_generic, 0);
+            rquickjs::Value::from_raw(ctx.clone(), raw)
+        };
+        m.set(name.to_str().unwrap(), v)
+    };
+    macro_rules! one {
+        ($($n:ident),*) => { $( {
+            unsafe extern "C" fn f(ctx: *mut JSContext, _: JSValue, _: c_int, argv: *mut JSValue) -> JSValue {
+                match unsafe { arg(ctx, argv, 0) } {
+                    Some(x) => qjs::JS_NewFloat64(libm::$n(x)),
+                    None => qjs::JS_EXCEPTION,
+                }
+            }
+            set(&CStr::from_bytes_with_nul(concat!(stringify!($n), "\0").as_bytes()).unwrap(), f, 1)?;
+        } )* };
+    }
+    macro_rules! two {
+        ($($n:ident),*) => { $( {
+            unsafe extern "C" fn f(ctx: *mut JSContext, _: JSValue, _: c_int, argv: *mut JSValue) -> JSValue {
+                match unsafe { (arg(ctx, argv, 0), arg(ctx, argv, 1)) } {
+                    (Some(a), Some(b)) => qjs::JS_NewFloat64(libm::$n(a, b)),
+                    _ => qjs::JS_EXCEPTION,
+                }
+            }
+            set(&CStr::from_bytes_with_nul(concat!(stringify!($n), "\0").as_bytes()).unwrap(), f, 2)?;
+        } )* };
+    }
+    one!(sin, cos, tan, asin, acos, atan, exp, log, log10, log2, expm1, log1p, sinh, cosh, tanh, asinh, acosh, atanh, cbrt);
+    two!(atan2, pow);
+    unsafe extern "C" fn hypot(ctx: *mut JSContext, _: JSValue, argc: c_int, argv: *mut JSValue) -> JSValue {
+        let mut xs = Vec::with_capacity(argc.max(0) as usize);
+        for i in 0..argc.max(0) as usize {
+            match unsafe { arg(ctx, argv, i) } {
+                Some(x) => xs.push(x),
+                None => return qjs::JS_EXCEPTION,
+            }
+        }
+        qjs::JS_NewFloat64(hypot_of(&xs))
+    }
+    set(c"hypot", hypot, 2)?;
+    Ok(m)
+}
+
+/// The library's `curveSpan` (packages/codeto3d/src/index.ts), the same steps in
+/// the same order so it gives the same bits: the points one piece of a curve()
+/// keeps, as x, y, x, y... In the interpreter it was most of the time of a model
+/// with many curved leaves (256 samples per piece, each with trig).
+fn curve_span(q: Vec<f64>, t1: f64, t2: f64, t3: f64, walls: Vec<f64>, lathe: bool, max_turn: f64) -> rquickjs::Result<Vec<f64>> {
+    if q.len() != 8 || walls.len() % 3 != 0 {
+        return Err(rquickjs::Error::new_from_js("curveSpan", "points"));
+    }
+    let [x0, y0, x1, y1, x2, y2, x3, y3] = <[f64; 8]>::try_from(q).unwrap();
+    const STEPS: usize = 256;
+    let mut fx = [0.0f64; STEPS + 1];
+    let mut fy = [0.0f64; STEPS + 1];
+    (fx[0], fy[0]) = (x1, y1);
+    for k in 1..STEPS {
+        let t = t1 + ((t2 - t1) * k as f64) / STEPS as f64;
+        let (wa1, wa2, wa3) = ((t - 0.0) / (t1 - 0.0), (t - t1) / (t2 - t1), (t - t2) / (t3 - t2));
+        let (a1x, a1y) = (x0 + (x1 - x0) * wa1, y0 + (y1 - y0) * wa1);
+        let (a2x, a2y) = (x1 + (x2 - x1) * wa2, y1 + (y2 - y1) * wa2);
+        let (a3x, a3y) = (x2 + (x3 - x2) * wa3, y2 + (y3 - y2) * wa3);
+        let (wb1, wb2) = ((t - 0.0) / (t2 - 0.0), (t - t1) / (t3 - t1));
+        let (b1x, b1y) = (a1x + (a2x - a1x) * wb1, a1y + (a2y - a1y) * wb1);
+        let (b2x, b2y) = (a2x + (a3x - a2x) * wb2, a2y + (a3y - a2y) * wb2);
+        let wc = (t - t1) / (t2 - t1);
+        let mut c = [b1x + (b2x - b1x) * wc, b1y + (b2y - b1y) * wc];
+        for w in walls.chunks_exact(3) {
+            // (An axis other than 0 or 1 reads undefined in JS: NaN, never < 0.)
+            let Some(slot) = (if w[0] == 0.0 { Some(0) } else if w[0] == 1.0 { Some(1) } else { None }) else { continue };
+            if (c[slot] - w[1]) * w[2] < 0.0 {
+                c[slot] = w[1];
+            }
+        }
+        // Math.max(0, x): NaN stays NaN, and 0 or -0 gives +0.
+        fx[k] = if lathe { if c[0].is_nan() { c[0] } else if c[0] > 0.0 { c[0] } else { 0.0 } } else { c[0] };
+        fy[k] = c[1];
+    }
+    (fx[STEPS], fy[STEPS]) = (x2, y2);
+    let dir = |a: usize, b: usize| libm::atan2(fy[b] - fy[a], fx[b] - fx[a]);
+    let turn = |x: f64, y: f64| libm::atan2(libm::sin(y - x), libm::cos(y - x)).abs();
+    let mut kept = Vec::new();
+    let mut last = 0;
+    let mut first = dir(0, 1);
+    for k in 2..=STEPS {
+        let here = dir(k - 1, k);
+        if turn(dir(last, k - 1), here) > max_turn || turn(first, here) > max_turn {
+            kept.extend([fx[k - 1], fy[k - 1]]);
+            last = k - 1;
+            first = here;
+        }
+    }
+    Ok(kept)
+}
+
+/// Math.hypot as V8 computes it (scaled, with compensated sums), so the result
+/// does not depend on the order of rounding in a plain sum of squares.
+fn hypot_of(xs: &[f64]) -> f64 {
+    let mut max = 0.0f64;
+    let mut nan = false;
+    for &x in xs {
+        let v = x.abs();
+        if v.is_nan() {
+            nan = true;
+        } else if v > max {
+            max = v;
+        }
+    }
+    if max == f64::INFINITY {
+        return f64::INFINITY;
+    }
+    if nan {
+        return f64::NAN;
+    }
+    if max == 0.0 {
+        return 0.0;
+    }
+    let (mut sum, mut comp) = (0.0f64, 0.0f64);
+    for &x in xs {
+        let n = x.abs() / max;
+        let s = n * n - comp;
+        let p = sum + s;
+        comp = p - sum - s;
+        sum = p;
+    }
+    sum.sqrt() * max
 }
 
 #[cfg(test)]

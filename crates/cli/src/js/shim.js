@@ -209,39 +209,9 @@ globalThis.console = { log, info: log, warn: log, error: log, debug: log };
 // computer gives the same bits: QuickJS would use the system's own sin, cos
 // and pow, which differ in the last bit between macOS, Linux and Windows.
 // (`a ** b` is turned into Math.pow when the code is loaded, for the same reason.)
-{
-  const M = H.math;
-  for (const k of Object.keys(M)) {
-    const f = M[k];
-    Object.defineProperty(Math, k, {
-      value: f.length === 2 ? function (a, b) { return f(+a, +b); } : function (a) { return f(+a); },
-      writable: true,
-      configurable: true,
-    });
-  }
-  // As V8 computes it (scaled, with compensated sums), so the result does not
-  // depend on the order of rounding in a plain sum of squares.
-  Math.hypot = function hypot(...xs) {
-    let max = 0;
-    let nan = false;
-    const abs = xs.map((x) => {
-      const v = Math.abs(+x);
-      if (v !== v) nan = true;
-      else if (v > max) max = v;
-      return v;
-    });
-    if (max === Infinity) return Infinity;
-    if (nan) return NaN;
-    if (max === 0) return 0;
-    let sum = 0;
-    let comp = 0;
-    for (const v of abs) {
-      const n = v / max;
-      const s = n * n - comp;
-      const p = sum + s;
-      comp = p - sum - s;
-      sum = p;
-    }
-    return Math.sqrt(sum) * max;
-  };
+// Math.hypot is computed as V8 does (scaled, with compensated sums).
+for (const [k, f] of Object.entries(H.math)) {
+  Object.defineProperty(Math, k, { value: f, writable: true, configurable: true });
 }
+// Hot loops of the library done in Rust (the same bits as its own TypeScript).
+Object.defineProperty(globalThis, Symbol.for("codeto3d.native"), { value: Object.freeze({ curveSpan: H.curveSpan }) });

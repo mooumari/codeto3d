@@ -2333,6 +2333,67 @@ function curveCrossing(where: string, points: unknown): void {
 }
 
 /**
+ * The native program's own versions of a few hot loops, when the library runs
+ * inside it (they give the same bits as the TypeScript ones below).
+ */
+const NATIVE = (globalThis as { [k: symbol]: unknown })[Symbol.for("codeto3d.native")] as
+  | { curveSpan?: typeof curveSpan }
+  | undefined;
+
+/**
+ * The points one piece of a curve() keeps, from p1 to p2 (both left out), as
+ * x, y, x, y...: the centripetal Catmull-Rom piece through q = p0..p3 (knots 0,
+ * t1, t2, t3) sampled finely, and of those only the points needed so no straight
+ * piece turns more than `maxTurn` (radians). `walls` (axis, value, side, three
+ * numbers each) are flat lines the piece must not cross; `lathe` keeps x >= 0.
+ * The native program has the same loop in Rust (js/mod.rs, curve_span).
+ */
+function curveSpan(q: number[], t1: number, t2: number, t3: number, walls: number[], lathe: boolean, maxTurn: number): number[] {
+  const [x0, y0, x1, y1, x2, y2, x3, y3] = q as [number, number, number, number, number, number, number, number];
+  const steps = 256;
+  const fx = new Array<number>(steps + 1);
+  const fy = new Array<number>(steps + 1);
+  fx[0] = x1;
+  fy[0] = y1;
+  for (let k = 1; k < steps; k++) {
+    const t = t1 + ((t2 - t1) * k) / steps;
+    // Barry-Goldman: three lerps, two, then one (each (t - ta) / (tb - ta)).
+    const wa1 = (t - 0) / (t1 - 0), wa2 = (t - t1) / (t2 - t1), wa3 = (t - t2) / (t3 - t2);
+    const a1x = x0 + (x1 - x0) * wa1, a1y = y0 + (y1 - y0) * wa1;
+    const a2x = x1 + (x2 - x1) * wa2, a2y = y1 + (y2 - y1) * wa2;
+    const a3x = x2 + (x3 - x2) * wa3, a3y = y2 + (y3 - y2) * wa3;
+    const wb1 = (t - 0) / (t2 - 0), wb2 = (t - t1) / (t3 - t1);
+    const b1x = a1x + (a2x - a1x) * wb1, b1y = a1y + (a2y - a1y) * wb1;
+    const b2x = a2x + (a3x - a2x) * wb2, b2y = a2y + (a3y - a2y) * wb2;
+    const wc = (t - t1) / (t2 - t1);
+    const c = [b1x + (b2x - b1x) * wc, b1y + (b2y - b1y) * wc];
+    for (let w = 0; w < walls.length; w += 3) {
+      const ax = walls[w]!, v = walls[w + 1]!, side = walls[w + 2]!;
+      if ((c[ax]! - v) * side < 0) c[ax] = v;
+    }
+    fx[k] = lathe ? Math.max(0, c[0]!) : c[0]!;
+    fy[k] = c[1]!;
+  }
+  fx[steps] = x2;
+  fy[steps] = y2;
+  const dir = (a: number, b: number) => Math.atan2(fy[b]! - fy[a]!, fx[b]! - fx[a]!);
+  const turn = (x: number, y: number) => Math.abs(Math.atan2(Math.sin(y - x), Math.cos(y - x)));
+  const kept: number[] = [];
+  let last = 0;
+  let first = dir(0, 1); // from the last kept point to the next one
+  for (let k = 2; k <= steps; k++) {
+    // Would a straight piece from the last kept point to k miss the turn at k-1?
+    const here = dir(k - 1, k);
+    if (turn(dir(last, k - 1), here) > maxTurn || turn(first, here) > maxTurn) {
+      kept.push(fx[k - 1]!, fy[k - 1]!);
+      last = k - 1;
+      first = here;
+    }
+  }
+  return kept;
+}
+
+/**
  * A closed outline turned into a smooth curve through its points (centripetal
  * Catmull-Rom). With `lathe` (a revolve profile): edges with both ends on the axis
  * (radius 0) stay straight, the curve leaves the axis at a right angle (no dent at
@@ -2364,8 +2425,6 @@ function smoothOutline(pts: Vec2[], lathe: boolean, stepDegrees = 1.5, from?: nu
   const out: Vec2[] = [];
   const knot = (a: Vec2, b: Vec2) => Math.max(Math.sqrt(Math.hypot(b[0] - a[0], b[1] - a[1])), 1e-6);
   const maxTurn = (stepDegrees * Math.PI) / 180;
-  const dir = (a: Vec2, b: Vec2) => Math.atan2(b[1] - a[1], b[0] - a[0]);
-  const turn = (x: number, y: number) => Math.abs(Math.atan2(Math.sin(y - x), Math.cos(y - x)));
   for (let i = 0; i < n; i++) {
     let [p0, p1, p2, p3] = [at(i - 1), at(i), at(i + 1), at(i + 2)];
     out.push(p1);
@@ -2382,44 +2441,20 @@ function smoothOutline(pts: Vec2[], lathe: boolean, stepDegrees = 1.5, from?: nu
     else if (flatEdge(p0, p1)) p0 = alongFlat(p0, p1, p2);
     if (lathe && p2[0] === 0 && p3[0] === 0) p3 = [-p1[0], p1[1]];
     else if (flatEdge(p2, p3)) p3 = alongFlat(p3, p2, p1);
-    // The flat lines this piece must not cross: [axis, value, side].
-    const walls: [number, number, number][] = [];
+    // The flat lines this piece must not cross: axis, value, side (three numbers each).
+    const walls: number[] = [];
     for (const [a, b, other] of [[before, p1, p2], [p2, after, p1]] as const) {
       if (!flatEdge(a, b)) continue;
       const ax = a[1] === b[1] ? 1 : 0;
-      walls.push([ax, a[ax], Math.sign(other[ax] - a[ax])]);
+      walls.push(ax, a[ax], Math.sign(other[ax] - a[ax]));
     }
     const t1 = knot(p0, p1);
     const t2 = t1 + knot(p1, p2);
     const t3 = t2 + knot(p2, p3);
-    const lerp = (t: number, a: Vec2, b: Vec2, ta: number, tb: number): Vec2 => {
-      const w = (t - ta) / (tb - ta);
-      return [a[0] + (b[0] - a[0]) * w, a[1] + (b[1] - a[1]) * w];
-    };
-    // Sample finely, then keep only the points needed to stay within maxTurn.
-    const fine: Vec2[] = [p1];
-    const steps = 256;
-    for (let k = 1; k < steps; k++) {
-      const t = t1 + ((t2 - t1) * k) / steps;
-      const a1 = lerp(t, p0, p1, 0, t1);
-      const a2 = lerp(t, p1, p2, t1, t2);
-      const a3 = lerp(t, p2, p3, t2, t3);
-      const b1 = lerp(t, a1, a2, 0, t2);
-      const b2 = lerp(t, a2, a3, t1, t3);
-      const c = lerp(t, b1, b2, t1, t2);
-      for (const [ax, v, side] of walls) if ((c[ax]! - v) * side < 0) c[ax] = v;
-      fine.push([lathe ? Math.max(0, c[0]) : c[0], c[1]]);
-    }
-    fine.push(p2);
-    let last = 0;
-    for (let k = 2; k < fine.length; k++) {
-      // Would a straight piece from the last kept point to k miss the turn at k-1?
-      if (turn(dir(fine[last]!, fine[k - 1]!), dir(fine[k - 1]!, fine[k]!)) > maxTurn ||
-          turn(dir(fine[last]!, fine[last + 1]!), dir(fine[k - 1]!, fine[k]!)) > maxTurn) {
-        out.push(fine[k - 1]!);
-        from?.push(i);
-        last = k - 1;
-      }
+    const kept = (NATIVE?.curveSpan ?? curveSpan)([...p0, ...p1, ...p2, ...p3], t1, t2, t3, walls, lathe, maxTurn);
+    for (let k = 0; k < kept.length; k += 2) {
+      out.push([kept[k]!, kept[k + 1]!]);
+      from?.push(i);
     }
   }
   return out;
