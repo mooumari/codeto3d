@@ -1,7 +1,8 @@
 # Installs the latest codeto3d release for Windows (PowerShell 5.1 or newer):
 #   irm https://raw.githubusercontent.com/mooumari/codeto3d/master/install.ps1 | iex
 # Puts codeto3d.exe in $env:CODETO3D_DIR (default: %LOCALAPPDATA%\codeto3d\bin)
-# and adds that folder to your user PATH.
+# and adds that folder to your user PATH. $env:CODETO3D_VERSION picks a release
+# (default: the newest).
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue' # the progress bar makes downloads very slow
 [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
@@ -17,9 +18,16 @@ if ($arch -ne 'AMD64' -and $arch -ne 'ARM64') {
 }
 $target = 'x86_64-pc-windows-msvc'
 
-# The newest release, pre-releases included (0.x releases are marked as previews).
-$releases = Invoke-RestMethod -UseBasicParsing "https://api.github.com/repos/$repo/releases"
-$tag = @($releases)[0].tag_name
+# The newest release, pre-releases included (0.x releases are marked as previews),
+# from the releases feed (the GitHub API limits requests without a login), or the
+# one in $env:CODETO3D_VERSION (for example v0.1.2).
+$tag = $env:CODETO3D_VERSION
+if (-not $tag) {
+  $feed = (Invoke-WebRequest -UseBasicParsing "https://github.com/$repo/releases.atom").Content
+  if ($feed -is [byte[]]) { $feed = [Text.Encoding]::UTF8.GetString($feed) } # PowerShell 5.1 on xml
+  $m = [regex]::Match($feed, 'releases/tag/([^"<]+)')
+  if ($m.Success) { $tag = $m.Groups[1].Value }
+}
 if (-not $tag) { throw 'codeto3d: could not find a release' }
 
 $name = "codeto3d-$tag-$target"

@@ -1,7 +1,8 @@
 #!/bin/sh
 # Installs the latest codeto3d release for macOS or Linux:
 #   curl -fsSL https://raw.githubusercontent.com/mooumari/codeto3d/master/install.sh | sh
-# Puts the `codeto3d` command in $CODETO3D_DIR (default: ~/.local/bin).
+# Puts the `codeto3d` command in $CODETO3D_DIR (default: ~/.local/bin);
+# $CODETO3D_VERSION picks a release (default: the newest).
 set -eu
 
 repo="mooumari/codeto3d"
@@ -19,9 +20,14 @@ case "$(uname -m)" in
 esac
 target="$arch-$os"
 
-# The newest release, pre-releases included (0.x releases are marked as previews).
-tag=$(curl -fsSL "https://api.github.com/repos/$repo/releases" |
-  grep -m1 '"tag_name"' | sed 's/.*"tag_name": *"\([^"]*\)".*/\1/')
+# The newest release, pre-releases included (0.x releases are marked as previews),
+# from the releases feed (the GitHub API limits requests without a login), or the
+# one in $CODETO3D_VERSION (for example v0.1.2).
+tag="${CODETO3D_VERSION:-}"
+if [ -z "$tag" ]; then
+  tag=$(curl -fsSL "https://github.com/$repo/releases.atom" |
+    grep -o 'releases/tag/[^"<]*' | head -n 1 | sed 's#releases/tag/##')
+fi
 [ -n "$tag" ] || { echo "codeto3d: could not find a release" >&2; exit 1; }
 
 name="codeto3d-$tag-$target"
