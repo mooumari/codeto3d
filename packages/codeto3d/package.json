@@ -1,6 +1,6 @@
 {
   "name": "codeto3d",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Build 3D models from code: math shapes, booleans and blends, exported to glTF.",
   "type": "module",
   "license": "MIT",

@@ -186,7 +186,7 @@ dependencies = [
 
 [[package]]
 name = "codeto3d-cli"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "clap",
  "codeto3d-core",
@@ -199,7 +199,7 @@ dependencies = [
 
 [[package]]
 name = "codeto3d-core"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "glam",
  "jpeg-decoder",
@@ -212,7 +212,7 @@ dependencies = [
 
 [[package]]
 name = "codeto3d-wasm"
-version = "0.1.2"
+version = "0.1.3"
 dependencies = [
  "codeto3d-core",
  "serde_json",
