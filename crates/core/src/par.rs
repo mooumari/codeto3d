@@ -3,6 +3,9 @@
 #[cfg(feature = "parallel")]
 pub fn par_map<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync + Send) -> Vec<R> {
     use rayon::prelude::*;
+    if inline() {
+        return items.iter().map(f).collect();
+    }
     match current() {
         Some(w) => items.par_iter().map(|x| w.charge(|| f(x))).collect(),
         None => items.par_iter().map(f).collect(),
@@ -18,33 +21,76 @@ pub fn par_map<T, R>(items: &[T], f: impl Fn(&T) -> R) -> Vec<R> {
 /// takes the next one not yet started): put the slowest first and none is
 /// left to run alone at the end. (`par_map` splits the list in halves, and
 /// a thread with nothing to do takes the back half of another's.)
+///
+/// The threads taking items are threads of their own, not jobs in the
+/// shared pool: an item that runs `par_map` inside waits for its helpers
+/// there, and a pool thread waiting takes up any job waiting, a whole
+/// taker of items among them, and cannot go back until it has run out of
+/// items. In `check` of 972 objects, three pairs each "took" 54 s, the
+/// whole run, that way: their threads had taken up the rest of the list.
 #[cfg(feature = "parallel")]
 pub fn par_map_in_order<T: Sync, R: Send>(items: &[T], f: impl Fn(&T) -> R + Sync + Send) -> Vec<R> {
-    use rayon::prelude::*;
     use std::sync::atomic::{AtomicUsize, Ordering};
     let next = AtomicUsize::new(0);
     let threads = rayon::current_num_threads().min(items.len()).max(1);
     let work = current();
-    let mut out: Vec<(usize, R)> = (0..threads)
-        .into_par_iter()
-        .flat_map_iter(|_| {
-            let mut mine = Vec::new();
-            loop {
-                let i = next.fetch_add(1, Ordering::Relaxed);
-                if i >= items.len() {
-                    break;
-                }
-                let r = match &work {
-                    Some(w) => w.charge(|| f(&items[i])),
-                    None => f(&items[i]),
-                };
-                mine.push((i, r));
+    let take = || {
+        TAKER.set(true);
+        let mut mine = Vec::new();
+        loop {
+            let i = next.fetch_add(1, Ordering::Relaxed);
+            if i >= items.len() {
+                break;
             }
-            mine
-        })
-        .collect();
+            let r = match &work {
+                Some(w) => w.charge(|| f(&items[i])),
+                None => f(&items[i]),
+            };
+            mine.push((i, r));
+        }
+        mine
+    };
+    if threads <= 1 {
+        let was = TAKER.get();
+        let mine = take();
+        TAKER.set(was);
+        return mine.into_iter().map(|x| x.1).collect();
+    }
+    let mut out: Vec<(usize, R)> = Vec::with_capacity(items.len());
+    std::thread::scope(|sc| {
+        let handles: Vec<_> = (0..threads).map(|_| std::thread::Builder::new().stack_size(16 << 20).spawn_scoped(sc, &take)).collect();
+        // (A thread that could not be made: its share is done by the others,
+        // or here.)
+        if handles.iter().all(|h| h.is_err()) {
+            let was = TAKER.get();
+            out.extend(take());
+            TAKER.set(was);
+        }
+        for h in handles.into_iter().flatten() {
+            match h.join() {
+                Ok(mine) => out.extend(mine),
+                Err(e) => std::panic::resume_unwind(e),
+            }
+        }
+    });
     out.sort_by_key(|x| x.0);
     out.into_iter().map(|x| x.1).collect()
+}
+
+#[cfg(feature = "parallel")]
+thread_local! {
+    /// A thread of `par_map_in_order`'s, taking items.
+    static TAKER: std::cell::Cell<bool> = const { std::cell::Cell::new(false) };
+}
+
+/// Whether `par_map` and the like run here, one item after the other: on a
+/// thread taking items of `par_map_in_order` while every core has an item
+/// of its own. Handed to the pool then, each little list only wakes its
+/// idle threads to wait for them (`check` of 972 objects: 54 s, 650 s of
+/// processor time; run here, 46 s and 550 s).
+#[cfg(feature = "parallel")]
+fn inline() -> bool {
+    TAKER.get() && !spare_cores()
 }
 
 #[cfg(not(feature = "parallel"))]
@@ -57,6 +103,10 @@ pub fn par_map_in_order<T, R>(items: &[T], f: impl Fn(&T) -> R) -> Vec<R> {
 #[cfg(feature = "parallel")]
 pub fn par_map_init<T: Sync, S, R: Send>(items: &[T], init: impl Fn() -> S + Sync + Send, f: impl Fn(&mut S, &T) -> R + Sync + Send) -> Vec<R> {
     use rayon::prelude::*;
+    if inline() {
+        let mut s = init();
+        return items.iter().map(|t| f(&mut s, t)).collect();
+    }
     match current() {
         Some(w) => items.par_iter().map_init(|| w.charge(&init), |s, x| w.charge(|| f(s, x))).collect(),
         None => items.par_iter().map_init(init, f).collect(),
@@ -72,6 +122,9 @@ pub fn par_map_init<T, S, R>(items: &[T], init: impl Fn() -> S, f: impl Fn(&mut 
 /// Runs both at once when the `parallel` feature is on (native), one after the other otherwise.
 #[cfg(feature = "parallel")]
 pub fn join<A: Send, B: Send>(a: impl FnOnce() -> A + Send, b: impl FnOnce() -> B + Send) -> (A, B) {
+    if inline() {
+        return (a(), b());
+    }
     match current() {
         Some(w) => rayon::join(|| w.charge(a), || w.charge(b)),
         None => rayon::join(a, b),

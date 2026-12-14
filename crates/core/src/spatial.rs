@@ -505,13 +505,25 @@ impl Ord for Key {
     }
 }
 
-fn split8(b: &Aabb) -> [Aabb; 8] {
+/// Split in halves along each side at least half the longest (2, 4 or 8
+/// boxes): a flat box is not halved across its thin side until the long
+/// sides are as thin. (In eight every time, the 2 cm deep overlap of a
+/// cobble 12 cm wide set into the ground was cut into 0.3 mm slabs, 64^3
+/// of them where 64 x 10 x 55 cubes do: a market of 900 cobbles took 50 s
+/// to check.)
+fn split_cubic(b: &Aabb, out: &mut impl FnMut(Aabb)) {
+    let s = b.size();
+    let half = s.max_element() * 0.5;
     let c = b.center();
-    std::array::from_fn(|i| {
-        let pick = |bit: usize, a: usize| if i >> bit & 1 == 0 { (b.min[a], c[a]) } else { (c[a], b.max[a]) };
-        let (x, y, z) = (pick(0, 0), pick(1, 1), pick(2, 2));
-        Aabb::new(Vec3::new(x.0, y.0, z.0), Vec3::new(x.1, y.1, z.1))
-    })
+    let cut = [s.x >= half, s.y >= half, s.z >= half];
+    for i in 0..8usize {
+        if (0..3).any(|a| !cut[a] && i >> a & 1 == 1) {
+            continue;
+        }
+        let pick = |a: usize| if !cut[a] { (b.min[a], b.max[a]) } else if i >> a & 1 == 0 { (b.min[a], c[a]) } else { (c[a], b.max[a]) };
+        let (x, y, z) = (pick(0), pick(1), pick(2));
+        out(Aabb::new(Vec3::new(x.0, y.0, z.0), Vec3::new(x.1, y.1, z.1)));
+    }
 }
 
 /// Longest-side split in two: keeps boxes from getting thin in one direction.
@@ -961,7 +973,8 @@ fn shared_near(a: &Body, b: &Body, off: Vec3, tol: f32, at: Vec3, thickness: f32
 fn shared_volume_in(a: &Body, b: &Body, off: Vec3, region: Aabb, leaf: f32) -> (f32, Aabb) {
     type Node = (Aabb, Rc<Tape>, Rc<Tape>);
     // One box: counted, dropped, or split (its eight halves go to `more`).
-    fn visit(sa: &mut Side, sb: &mut Side, (bx, ta, tb): Node, leaf: f32, vol: &mut f64, out: &mut Aabb, more: &mut Vec<Node>) {
+    #[allow(clippy::too_many_arguments)]
+    fn visit(sa: &mut Side, sb: &mut Side, (bx, ta, tb): Node, leaf: f32, thin: glam::BVec3, vol: &mut f64, out: &mut Aabb, more: &mut Vec<Node>) {
         let (ia, na) = sa.iv(&ta, &bx);
         if ia.lo > 0.0 {
             return;
@@ -979,32 +992,37 @@ fn shared_volume_in(a: &Body, b: &Body, off: Vec3, region: Aabb, leaf: f32) -> (
         if bx.size().max_element() <= leaf {
             let s = bx.size() * 0.25;
             let c = bx.center();
+            // Across the region's thin sides (under two smallest boxes, so
+            // hardly cut), a point inside stands for its whole eighth of the
+            // box: the point alone told a 2 mm thin overlap as 1.5 mm. (Along
+            // the other sides, the points alone, as always.)
+            let grow = Vec3::select(thin, s, Vec3::ZERO);
             let mut n = 0;
             for i in 0..8 {
                 let d = Vec3::new(if i & 1 == 0 { -s.x } else { s.x }, if i & 2 == 0 { -s.y } else { s.y }, if i & 4 == 0 { -s.z } else { s.z });
                 let p = c + d;
-                if sa.pt(&na, p) < 0.0 && sb.pt(&nb, p) < 0.0 {
+                // (A side whose bounds prove the box inside is inside at every point.)
+                if (ia.hi < 0.0 || sa.pt(&na, p) < 0.0) && (ib.hi < 0.0 || sb.pt(&nb, p) < 0.0) {
                     n += 1;
-                    *out = out.union(&Aabb::new(p, p));
+                    *out = out.union(&Aabb::new(p - grow, p + grow));
                 }
             }
             let sz = bx.size();
             *vol += (sz.x * sz.y * sz.z) as f64 * n as f64 / 8.0;
             return;
         }
-        for ch in split8(&bx) {
-            more.push((ch, na.clone(), nb.clone()));
-        }
+        split_cubic(&bx, &mut |ch| more.push((ch, na.clone(), nb.clone())));
     }
     let (mut sa, mut sb) = (Side::new(a, Vec3::ZERO), Side::new(b, off));
     let (mut vol, mut out) = (0.0f64, Aabb::EMPTY);
+    let thin = region.size().cmplt(Vec3::splat(leaf * 2.0));
     // The top levels here, until there are enough branches to share out.
     let mut todo: Vec<Node> = vec![(region, a.tape.clone(), b.tape.clone())];
     let want = if crate::par::spare_cores() { 256 } else { 0 };
     while !todo.is_empty() && todo.len() < want {
         let mut next = Vec::new();
         for node in todo {
-            visit(&mut sa, &mut sb, node, leaf, &mut vol, &mut out, &mut next);
+            visit(&mut sa, &mut sb, node, leaf, thin, &mut vol, &mut out, &mut next);
         }
         todo = next;
     }
@@ -1015,7 +1033,7 @@ fn shared_volume_in(a: &Body, b: &Body, off: Vec3, region: Aabb, leaf: f32) -> (
             let (mut vol, mut out) = (0.0f64, Aabb::EMPTY);
             let mut stack = vec![node.clone()];
             while let Some(n) = stack.pop() {
-                visit(sa, sb, n, leaf, &mut vol, &mut out, &mut stack);
+                visit(sa, sb, n, leaf, thin, &mut vol, &mut out, &mut stack);
             }
             (vol, out)
         },
