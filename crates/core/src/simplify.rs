@@ -67,8 +67,13 @@ const MAX_SHADE_DEGREES: f32 = 40.0;
 const FLAT_SHADE_DEGREES: f32 = 3.0;
 const FLAT_SPREAD_DEGREES: f32 = 1.0;
 /// Where shading is checked on a triangle (barycentric): near each corner, where
-/// that corner's normal dominates the blend (and where streaks start).
-const SHADE_SAMPLES: [[f32; 3]; 3] = [[0.8, 0.1, 0.1], [0.1, 0.8, 0.1], [0.1, 0.1, 0.8]];
+/// that corner's normal dominates the blend (and where streaks start), and in
+/// the middle, where all three count alike: a long triangle from a rounded
+/// edge across a flat side shaded within the limit near its corners but
+/// tilted by a third of the edge's turn in the middle (dents along a lamp's
+/// round base).
+const SHADE_SAMPLES: [[f32; 3]; NS] = [[0.8, 0.1, 0.1], [0.1, 0.8, 0.1], [0.1, 0.1, 0.8], [1.0 / 3.0, 1.0 / 3.0, 1.0 / 3.0]];
+const NS: usize = 4;
 /// A sample past the shading limit still passes when the merge left it as it
 /// was: the blend and the field's normal there both within this (cosine of
 /// 0.25°) of before. Rounding noise only, so the shading cannot creep.
@@ -174,6 +179,10 @@ struct State {
     colors: Vec<[f32; 3]>,
     /// Whether the mesh has more than one color (with textures, all are white).
     colored: bool,
+    /// Materials (with their color regions) whose own vertices differ in color: the export
+    /// blends their vertex colors right up to a border, through the border
+    /// vertices' colors, instead of showing one flat color (see `colors_hold`).
+    blended: Vec<u32>,
     /// The field's normal at each vertex's current position.
     vn: Vec<Vec3>,
     /// Step for measuring the field's normal (a fraction of a voxel).
@@ -197,6 +206,32 @@ struct State {
     tmp: std::cell::RefCell<Vec<u32>>,
     /// The field's material at each vertex, once asked (u32::MAX: not yet).
     vmat: std::cell::RefCell<Vec<u32>>,
+}
+
+/// Face materials (with their color regions packed in) whose vertices off any
+/// border (all of whose triangles are of that one) do not all share one color:
+/// they show blended vertex colors rather than one flat color.
+fn blended_materials(faces: &[[u32; 3]], fmat: &[u32], colors: &[[f32; 3]]) -> Vec<u32> {
+    let mut own: Vec<u32> = vec![u32::MAX; colors.len()];
+    const SEAM: u32 = u32::MAX - 1;
+    for (t, &m) in faces.iter().zip(fmat) {
+        for &v in t {
+            let o = &mut own[v as usize];
+            *o = if *o == u32::MAX || *o == m { m } else { SEAM };
+        }
+    }
+    let mut first: HashMap<u32, [f32; 3]> = HashMap::new();
+    let mut out = Vec::new();
+    for (v, &m) in own.iter().enumerate() {
+        if m >= SEAM || out.contains(&m) {
+            continue;
+        }
+        let c = *first.entry(m).or_insert(colors[v]);
+        if !same_color(c, colors[v]) {
+            out.push(m);
+        }
+    }
+    out
 }
 
 impl State {
@@ -309,7 +344,13 @@ impl State {
                         continue;
                     }
                 }
-                let side = on_border.then(|| {
+                // A side of one flat color shows that color up to the border; a
+                // side whose colors blend (a soft paint edge fading out into the
+                // fur) blends its corners' colors right up to it, as anywhere: a
+                // long triangle from a light border vertex into the dark showed
+                // a light streak (a spike) there.
+                let flat = !self.blended.contains(&self.fmat[f as usize]);
+                let side = (on_border && flat).then(|| {
                     let before = t.iter().map(|&i| self.pos[i as usize]).sum::<Vec3>() / 3.0;
                     paint(before).c
                 });
@@ -513,7 +554,7 @@ impl State {
             // as it did before the merge: a merge that only slides a corner along
             // such an edge (straight along its length) changes nothing there.
             let mut before = None;
-            for k in 0..3 {
+            for k in 0..NS {
                 let Some(new) = now[k] else { continue };
                 if new.dot >= new.limit {
                     continue;
@@ -602,14 +643,14 @@ impl State {
         looks: &mut HashMap<([u32; 9], u8), (Vec3, Vec3)>,
         dist: &mut Dist,
         early: bool,
-    ) -> [Option<Shade>; 3] {
+    ) -> [Option<Shade>; NS] {
         let e = self.grad_eps;
-        let mut pts = [Vec3::ZERO; 12];
-        let mut vals = [0.0f32; 12];
+        let mut pts = [Vec3::ZERO; 4 * NS];
+        let mut vals = [0.0f32; 4 * NS];
         let p = t.map(|i| if i == a || i == b { x } else { self.pos[i as usize] });
         let n = (p[1] - p[0]).cross(p[2] - p[0]).normalize_or_zero();
         if n == Vec3::ZERO {
-            return [None; 3];
+            return [None; NS];
         }
         for (k, w) in SHADE_SAMPLES.iter().enumerate() {
             let q = p[0] * w[0] + p[1] * w[1] + p[2] * w[2];
@@ -711,14 +752,14 @@ impl State {
                 vn
             };
         }
-        let field: [Vec3; 3] = std::array::from_fn(|k| {
+        let field: [Vec3; NS] = std::array::from_fn(|k| {
             let g = &vals[k * 4..k * 4 + 4];
             Vec3::new(g[1] - g[0], g[2] - g[0], g[3] - g[0]).normalize_or_zero()
         });
         let flat_cos = FLAT_SPREAD_DEGREES.to_radians().cos();
         let flat = field.iter().all(|f| *f != Vec3::ZERO && f.dot(field[0]) > flat_cos);
         let limit = if flat { self.min_flat_shade_dot } else { self.min_shade_dot };
-        let mut out = [None; 3];
+        let mut out = [None; NS];
         for (k, w) in SHADE_SAMPLES.iter().enumerate() {
             let g = &vals[k * 4..k * 4 + 4];
             let mut field_n = field[k];
@@ -1351,6 +1392,7 @@ fn pass(
 
     let mut colors: Vec<[f32; 3]> = mesh.colors.clone();
     let mut st = State {
+        blended: blended_materials(&faces, &fmat, &mesh.colors),
         fmat: fmat.clone(),
         colored: colors.iter().any(|&c| !same_color(c, colors[0])),
         colors: colors.clone(),

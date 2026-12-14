@@ -3,20 +3,20 @@
     {
       "path": "many",
       "voxelSize": 0.02821,
-      "triangles": 39416,
+      "triangles": 64090,
       "pieces": 225,
       "openEdges": 0,
       "nonManifoldEdges": 0,
-      "volume": 6.845,
+      "volume": 6.85,
       "size": [
-        4.3436,
-        4.3854,
-        4.4271
+        4.3403,
+        4.3823,
+        4.4171
       ],
       "center": [
-        0.0472,
-        0.056,
-        -0.0143
+        0.0481,
+        0.0556,
+        -0.0114
       ]
     }
   ]

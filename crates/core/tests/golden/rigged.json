@@ -3,18 +3,18 @@
     {
       "path": "creature",
       "voxelSize": 0.008775,
-      "triangles": 1730,
+      "triangles": 1990,
       "pieces": 1,
       "openEdges": 0,
       "nonManifoldEdges": 0,
-      "volume": 0.2418,
+      "volume": 0.2419,
       "size": [
-        0.962,
+        0.9617,
         1.2535,
         0.5984
       ],
       "center": [
-        -0.0004,
+        -0.0005,
         0.6038,
         0.0202
       ]
@@ -22,77 +22,77 @@
     {
       "path": "creature/eye_l",
       "voxelSize": 0.008775,
-      "triangles": 152,
+      "triangles": 548,
       "pieces": 1,
       "openEdges": 0,
       "nonManifoldEdges": 0,
-      "volume": 0.001123,
+      "volume": 0.001155,
       "size": [
-        0.1293,
-        0.1319,
-        0.1389
+        0.1304,
+        0.1304,
+        0.1385
       ],
       "center": [
-        0.0905,
-        0.9696,
-        0.2189
+        0.0901,
+        0.9701,
+        0.2187
       ]
     },
     {
       "path": "creature/eye_r",
       "voxelSize": 0.008775,
-      "triangles": 152,
+      "triangles": 548,
       "pieces": 1,
       "openEdges": 0,
       "nonManifoldEdges": 0,
-      "volume": 0.001123,
+      "volume": 0.001155,
       "size": [
-        0.1293,
-        0.1319,
-        0.1389
+        0.1304,
+        0.1304,
+        0.1385
       ],
       "center": [
-        -0.0895,
-        0.9696,
-        0.2189
+        -0.0899,
+        0.9701,
+        0.2187
       ]
     },
     {
       "path": "creature/shorts",
       "voxelSize": 0.008775,
-      "triangles": 558,
+      "triangles": 568,
       "pieces": 1,
       "openEdges": 0,
       "nonManifoldEdges": 0,
       "volume": 0.01225,
       "size": [
-        0.6707,
-        0.2006,
-        0.5869
+        0.6706,
+        0.2003,
+        0.5879
       ],
       "center": [
-        -0.0006,
-        0.2697,
-        0.0007
+        -0.0005,
+        0.2699,
+        -0.0008
       ]
     },
     {
       "path": "creature/hat",
       "voxelSize": 0.008775,
-      "triangles": 910,
+      "triangles": 1454,
       "pieces": 1,
       "openEdges": 0,
       "nonManifoldEdges": 0,
-      "volume": 0.01221,
+      "volume": 0.01225,
       "size": [
-        0.4372,
-        0.2146,
-        0.4404
+        0.4348,
+        0.2161,
+        0.4406
       ],
       "center": [
-        0.0197,
-        1.2181,
-        0.0003
+        0.0199,
+        1.2188,
+        0.0002
       ]
     }
   ]

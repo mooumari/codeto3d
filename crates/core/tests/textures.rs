@@ -363,7 +363,10 @@ fn with_textures_a_triangle_takes_the_material_on_most_of_it() {
     let mats = core::material::Materials::from_scene(&scene).unwrap();
     let o = core::build_objects(&scene, &mats).unwrap().remove(0);
     // Triangles over about two cells: the big ones a wrong material shows on.
-    let bad = misnamed_triangles(&o, 6e-6, 0.3);
+    // Not on the flat bottom: the holder ends on the same plane as the bowl
+    // there, so either material is right.
+    let mut bad = misnamed_triangles(&o, 6e-6, 0.3);
+    bad.retain(|(_, _, c)| c.y > 0.002);
     assert!(bad.is_empty(), "{} triangles mostly of another material: {:?}", bad.len(), &bad[..bad.len().min(10)]);
     // The preview's lacquer triangles are dark at every corner: a corner on
     // the gold holder's edge colored them gold up the ridges. (Not on the

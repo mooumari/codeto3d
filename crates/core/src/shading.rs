@@ -359,6 +359,23 @@ pub fn split_creases_map(mesh: &Mesh, field: Option<&Field>, exact: bool) -> (Me
                     .find(|&w| w != v as u32 && mesh.materials[w as usize] == m);
                 if let Some(w) = same_side {
                     color = mesh.colors[w as usize];
+                } else if let Some(pr) = probe.as_mut() {
+                    // Every corner here sits on the border (a thin strip of this
+                    // side): the field's color inside this side's triangles, where
+                    // it shows this material (a gold edge's color stayed and
+                    // colored the dark side gold up to it).
+                    let (mut sum, mut n) = (Vec3::ZERO, 0);
+                    for (&f, _) in fs.iter().zip(&group).filter(|(_, g)| **g == r) {
+                        let t = tri[f as usize];
+                        let s = pr.sample((pos(t[0]) + pos(t[1]) + pos(t[2])) / 3.0);
+                        if s.m == m {
+                            sum += s.c;
+                            n += 1;
+                        }
+                    }
+                    if n > 0 {
+                        color = (sum / n as f32).into();
+                    }
                 }
             }
             if k == 0 {

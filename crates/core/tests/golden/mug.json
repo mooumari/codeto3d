@@ -3,11 +3,11 @@
     {
       "path": "mug",
       "voxelSize": 0.0007326,
-      "triangles": 1870,
+      "triangles": 1858,
       "pieces": 1,
       "openEdges": 0,
       "nonManifoldEdges": 0,
-      "volume": 0.0001663,
+      "volume": 0.0001662,
       "size": [
         0.116,
         0.1001,
@@ -15,7 +15,7 @@
       ],
       "center": [
         0.013,
-        0.0,
+        -0.0,
         0.0
       ]
     },

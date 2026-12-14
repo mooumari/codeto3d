@@ -90,6 +90,12 @@ pub const DEFAULT_RESOLUTION: u32 = 160;
 pub const TIGHT_BOUNDS_DEPTH: u32 = 7;
 /// Default simplification tolerance, in voxels.
 pub const DEFAULT_TOLERANCE: f32 = 0.25;
+/// The default tolerance is never coarser than this many of an object's own
+/// cells (its largest side over the scene's resolution): a small part in a
+/// big scene is simplified about as an object three times its size would be
+/// alone. (One: 3.5 times the triangles on a gallery of small shapes, with
+/// no difference to see at its size.)
+pub const OWN_TOLERANCE: f32 = 0.75;
 
 pub fn parse_scene(json: &str) -> Result<Scene> {
     parse_scene_for(json, None, true)
@@ -1709,6 +1715,18 @@ fn build_object_counted(
     if !(voxel > 0.0 && voxel.is_finite()) {
         return Err(Error(format!("{path}: voxel size must be > 0")));
     }
+    // The default tolerance is a quarter of a cell, and never coarser than
+    // `OWN_TOLERANCE` of the object's own cells (its largest side over the
+    // scene's resolution, as if it were a scene of its own): a bulb 10 cm
+    // tall in a lamp 70 cm tall came out at the lamp's cells a lumpy
+    // 14-sided outline (148 triangles; 304 now).
+    let own_tolerance = {
+        let res = scene.settings.resolution.unwrap_or(DEFAULT_RESOLUTION).max(8) as f32;
+        let b = bounds::bounds(&shape);
+        let side = if b.is_empty() { f32::INFINITY } else { b.size().max_element() };
+        if side > 0.0 && side.is_finite() { side / res * OWN_TOLERANCE } else { f32::INFINITY }
+    };
+    let default_tolerance = |cell: f32| (cell * DEFAULT_TOLERANCE).min(own_tolerance);
     // Bumps only a few cells across: every one stays in the mesh (the simplifier
     // cannot take them out), so triangles and time blow up.
     let mut bumps = Vec::new();
@@ -1716,7 +1734,7 @@ fn build_object_counted(
     fine_bumps(&shape, voxel, &mut bumps, &mut rounds);
     // (Not for rounded extrudes made exactly: no grid, no strips.)
     let made_round = obj.skeleton.is_none() && !obj.follow_skin && obj.cloth_surface.is_none() && !rounds.is_empty()
-        && rounded::makes(&shape, world_tolerance.map_or(voxel * DEFAULT_TOLERANCE, |t| t / world_scale));
+        && rounded::makes(&shape, world_tolerance.map_or(default_tolerance(voxel), |t| t / world_scale));
     if let Some(&r) = rounds.first().filter(|_| !made_round) {
         let w = format!(
             "{path}: {} rounded edge{} of about {} (first: {}), under one cell of {}: a bevel that thin is lit like a sharp edge but cannot be simplified away, so it costs a strip of small triangles all along it ({}, about {} extra triangles here; sharp edges cost none). Round by at least {}, or leave the edges sharp",
@@ -1743,7 +1761,7 @@ fn build_object_counted(
         // The fix asked for must not bring on the other bump warning (bumps
         // flattened by simplifying): bumps not much deeper than the tolerance
         // need a smaller one too.
-        let tolerance = world_tolerance.map_or(voxel * DEFAULT_TOLERANCE, |t| t / world_scale);
+        let tolerance = world_tolerance.map_or(default_tolerance(voxel), |t| t / world_scale);
         let keep = if amp.abs() < tolerance * BUMPS_KEPT_OVER_TOLERANCE {
             format!(" together with .tolerance({}) so simplifying keeps bumps that shallow", down2(amp.abs() * world_scale / BUMPS_KEPT_OVER_TOLERANCE))
         } else {
@@ -1877,7 +1895,7 @@ fn build_object_counted(
     let early = (plain && !bounds::bounds(&shape).is_empty())
         .then(|| {
             let bare = mesh::bare_field(&shape, voxel);
-            let tol = world_tolerance.map_or(voxel * DEFAULT_TOLERANCE, |t| t / world_scale);
+            let tol = world_tolerance.map_or(default_tolerance(voxel), |t| t / world_scale);
             let slabbed = || match &slab_choice {
                 slabs::Choice::All(parts) => {
                     let mut all = Mesh::default();
@@ -1897,7 +1915,7 @@ fn build_object_counted(
                     Some(m)
                 })
                 .or_else(slabbed).or_else(|| polycsg::exact(&shape, &Mesh::default(), &bare, !textured)).or_else(|| {
-                let tol = world_tolerance.map_or(voxel * DEFAULT_TOLERANCE, |t| t / world_scale);
+                let tol = world_tolerance.map_or(default_tolerance(voxel), |t| t / world_scale);
                 let (m, j) = tubes::mesh(&shape, &bare, tol)?;
                 swept = true;
                 swept_joined = j;
@@ -1942,7 +1960,7 @@ fn build_object_counted(
     let mut slab_part: Option<(Vec<Mesh>, sdf::Sdf, Vec<sdf::Sdf>)> = None;
     if early.is_none() && plain {
         if let slabs::Choice::Some { slabs: parts, rest } = &slab_choice {
-            let tol = world_tolerance.map_or(voxel * DEFAULT_TOLERANCE, |t| t / world_scale);
+            let tol = world_tolerance.map_or(default_tolerance(voxel), |t| t / world_scale);
             // Within a triangle budget they take at most three quarters: made
             // with a looser tolerance until they fit.
             for loose in [1.0, 2.0, 4.0, 8.0] {
@@ -2030,7 +2048,7 @@ fn build_object_counted(
     }
     let tolerance = match world_tolerance {
         Some(t) => t / world_scale,
-        None => cell * DEFAULT_TOLERANCE,
+        None => default_tolerance(cell),
     };
     if !(tolerance >= 0.0) {
         return Err(Error(format!("{path}: tolerance must be >= 0")));
@@ -2150,7 +2168,7 @@ fn build_object_counted(
             }
             let ftol = match world_tolerance {
                 Some(t) => t / world_scale,
-                None => fcell * DEFAULT_TOLERANCE,
+                None => default_tolerance(fcell),
             };
             let fpacked = !textured && borders::pack_regions(&mut m);
             if textured {
@@ -2260,7 +2278,7 @@ fn build_object_counted(
     });
     let tolerance = match world_tolerance {
         Some(t) => t / world_scale,
-        None => cell * DEFAULT_TOLERANCE,
+        None => default_tolerance(cell),
     };
     // Bumps the simplifier was allowed to take out, and did (looked at on
     // a kept mesh too: the warning is not kept with it).
