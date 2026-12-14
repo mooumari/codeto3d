@@ -135,8 +135,11 @@ fn bump_warnings_agree() {
 
 #[test]
 fn a_grouped_warning_names_the_dearest_first() {
-    // Thin roundings on three plates, one much longer than the others.
-    let plate = |x: f32, len: f32| json!({"op": "transform", "translate": [x, 0.5, 0], "child": {"op": "box", "size": [len, 0.3, 0.2], "round": 0.012}});
+    // Thin roundings on three plates, one much longer than the others (cut by
+    // a big box, so the grid makes them: a rounded box alone is made from its
+    // shape).
+    let plate = |x: f32, len: f32| json!({"op": "transform", "translate": [x, 0.5, 0], "child": {"op": "intersect", "children": [
+        {"op": "box", "size": [len, 0.3, 0.2], "round": 0.012}, {"op": "box", "size": [50, 50, 50]}]}});
     let doc = json!({"version": 2, "settings": {"voxelSize": 0.02}, "objects": [
         {"name": "a", "shape": plate(0.0, 0.4)},
         {"name": "b", "shape": plate(2.0, 3.0)},

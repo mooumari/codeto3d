@@ -7,6 +7,7 @@ pub mod bounds;
 pub mod color;
 pub mod compare;
 pub mod flip;
+mod rounded;
 pub mod look;
 mod font;
 pub mod gltf;
@@ -1713,7 +1714,10 @@ fn build_object_counted(
     let mut bumps = Vec::new();
     let mut rounds = Vec::new();
     fine_bumps(&shape, voxel, &mut bumps, &mut rounds);
-    if let Some(&r) = rounds.first() {
+    // (Not for rounded extrudes made exactly: no grid, no strips.)
+    let made_round = obj.skeleton.is_none() && !obj.follow_skin && obj.cloth_surface.is_none() && !rounds.is_empty()
+        && rounded::makes(&shape, world_tolerance.map_or(voxel * DEFAULT_TOLERANCE, |t| t / world_scale));
+    if let Some(&r) = rounds.first().filter(|_| !made_round) {
         let w = format!(
             "{path}: {} rounded edge{} of about {} (first: {}), under one cell of {}: a bevel that thin is lit like a sharp edge but cannot be simplified away, so it costs a strip of small triangles all along it ({}, about {} extra triangles here; sharp edges cost none). Round by at least {}, or leave the edges sharp",
             rounds.len(),
@@ -1884,7 +1888,15 @@ fn build_object_counted(
                 }
                 _ => None,
             };
-            exact_prism_alone(&shape, &bare).or_else(slabbed).or_else(|| polycsg::exact(&shape, &Mesh::default(), &bare, !textured)).or_else(|| {
+            exact_prism_alone(&shape, &bare)
+                .or_else(|| {
+                    // (Curved: shaded by the field, like a swept tube, not
+                    // by its triangles' own directions.)
+                    let m = rounded::exact(&shape, &bare, tol)?;
+                    swept = true;
+                    Some(m)
+                })
+                .or_else(slabbed).or_else(|| polycsg::exact(&shape, &Mesh::default(), &bare, !textured)).or_else(|| {
                 let tol = world_tolerance.map_or(voxel * DEFAULT_TOLERANCE, |t| t / world_scale);
                 let (m, j) = tubes::mesh(&shape, &bare, tol)?;
                 swept = true;

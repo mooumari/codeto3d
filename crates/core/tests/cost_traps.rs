@@ -91,7 +91,9 @@ fn ripples_flattened_by_simplifying_warn_and_kept_ones_do_not() {
 
 #[test]
 fn a_thin_round_says_about_how_many_triangles_it_costs() {
-    let o = one(json!({ "op": "box", "size": [6.3, 0.6, 10.6], "round": 0.03 }), 0.06);
+    // (Cut by a big box, so the grid makes it: a rounded box alone is made
+    // from its shape, with no strips.)
+    let o = one(json!({ "op": "intersect", "children": [{ "op": "box", "size": [6.3, 0.6, 10.6], "round": 0.03 }, { "op": "box", "size": [50, 50, 50] }] }), 0.06);
     let w = o.thin.iter().find(|w| w.contains("rounded edge")).expect("warned");
     // Edges 69.3 long in all: about 4,600 triangles (it makes 4,268).
     assert!(w.contains("about 4600 extra triangles"), "{w}");
@@ -179,8 +181,9 @@ fn a_row_of_tilted_boxes_is_exact_with_a_triangle_budget_too() {
 #[test]
 fn a_grouped_warning_gives_the_range_of_its_numbers() {
     let scene = json!({ "version": 2, "objects": [
-        { "name": "sill", "voxelSize": 0.01, "shape": { "op": "box", "size": [1.0, 0.06, 0.3], "round": 0.01 } },
-        { "name": "book", "voxelSize": 0.004, "shape": { "op": "box", "size": [0.2, 0.26, 0.04], "round": 0.003 } },
+        // (Cut by a big box, so the grid makes them.)
+        { "name": "sill", "voxelSize": 0.01, "shape": { "op": "intersect", "children": [{ "op": "box", "size": [1.0, 0.06, 0.3], "round": 0.01 }, { "op": "box", "size": [50, 50, 50] }] } },
+        { "name": "book", "voxelSize": 0.004, "shape": { "op": "intersect", "children": [{ "op": "box", "size": [0.2, 0.26, 0.04], "round": 0.003 }, { "op": "box", "size": [50, 50, 50] }] } },
     ]});
     let r: serde_json::Value = serde_json::from_str(&core::inspect_json(&core::parse_scene(&scene.to_string()).unwrap()).unwrap()).unwrap();
     let says: Vec<&str> = r["repeated"].as_array().into_iter().flatten().filter_map(|x| x["says"].as_str()).collect();

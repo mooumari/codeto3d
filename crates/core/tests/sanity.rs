@@ -81,17 +81,20 @@ fn sibling_objects_named_left_and_right_are_compared() {
 fn a_thin_plate_warns_but_one_sunk_into_a_board_does_not() {
     // Text cut to depth uses a thin slab, and its letters sit half sunk into a
     // board: only a low bump shows, so a thin box by its written size is not
-    // always a thin plate. (The lone plate's edges rounded: a plain box is made
-    // exactly from its corners, never ragged, and needs no warning.)
+    // always a thin plate. (The lone plate cut by a big box: a box alone,
+    // rounded or not, is made exactly from its shape, never ragged, and needs
+    // no warning.)
     let r = inspect(&json!({ "version": 2, "objects": [
-        { "name": "lone", "voxelSize": 0.01, "shape": { "op": "box", "size": [0.5, 0.5, 0.01], "round": 0.001 } },
+        { "name": "lone", "voxelSize": 0.01, "shape": { "op": "intersect", "children": [{ "op": "box", "size": [0.5, 0.5, 0.01], "round": 0.001 }, { "op": "box", "size": [50, 50, 50] }] } },
         { "name": "plain", "voxelSize": 0.01, "shape": { "op": "box", "size": [0.5, 0.5, 0.01] } },
         { "name": "sunk", "voxelSize": 0.01, "shape": { "op": "union", "children": [
             { "op": "box", "size": [0.5, 0.5, 0.1] },
             { "op": "transform", "translate": [0, 0, 0.05], "child": { "op": "box", "size": [0.3, 0.3, 0.01] } }
         ]}}
     ]}));
-    assert!(warnings(&r, "lone").contains("box side"), "{}", warnings(&r, "lone"));
+    // (Said by its written size, or as found on the grid.)
+    let lone = warnings(&r, "lone");
+    assert!(lone.contains("box side") || lone.contains("walls thinner"), "{lone}");
     assert!(!warnings(&r, "sunk").contains("box side"), "{}", warnings(&r, "sunk"));
     assert!(!warnings(&r, "plain").contains("box side"), "{}", warnings(&r, "plain"));
 }

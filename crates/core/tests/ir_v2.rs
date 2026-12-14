@@ -469,10 +469,10 @@ fn inspect_names_no_part_when_none_is_near() {
 fn walls_too_thin_to_mesh_at_all_are_still_found() {
     // A flat sign half a cell thick (the first mesh is empty) and a cup whose wall
     // is an eighth of the scene's cell: both are found from the field and come
-    // out whole. (The sign's edges rounded a little: a plain box is made
-    // exactly from its corners, with no grid.)
+    // out whole. (The sign cut by a big box: a box, rounded or not, is made
+    // exactly from its shape, with no grid.)
     let r = report(
-        r#"{"version":2,"settings":{"voxelSize":0.004},"objects":[{"name":"sign","shape":{"op":"box","size":[0.2,0.12,0.002],"round":0.0004}}]}"#,
+        r#"{"version":2,"settings":{"voxelSize":0.004},"objects":[{"name":"sign","shape":{"op":"intersect","children":[{"op":"box","size":[0.2,0.12,0.002],"round":0.0004},{"op":"box","size":[50,50,50]}]}}]}"#,
     );
     let o = &r["objects"][0];
     assert!(o["autoDetail"].is_string(), "{o}");
@@ -512,9 +512,9 @@ fn walls_too_thin_to_mesh_at_all_are_still_found() {
 
 #[test]
 fn automatic_detail_stays_cheap_on_big_sheets_and_blades() {
-    // A 3 m sheet 2 mm thick (edges rounded: not a plain box) would need millions
-    // of cells: no new mesh, a warning.
-    let r = report(r#"{"version":2,"objects":[{"name":"sheet","shape":{"op":"transform","rotate":[10,0,0],"child":{"op":"box","size":[3,0.002,3],"round":0.0004}}}]}"#);
+    // A 3 m sheet 2 mm thick (cut by a big box: not made from its shape) would
+    // need millions of cells: no new mesh, a warning.
+    let r = report(r#"{"version":2,"objects":[{"name":"sheet","shape":{"op":"transform","rotate":[10,0,0],"child":{"op":"intersect","children":[{"op":"box","size":[3,0.002,3],"round":0.0004},{"op":"box","size":[50,50,50]}]}}}]}"#);
     let o = &r["objects"][0];
     assert!(o.get("autoDetail").is_none(), "{o}");
     assert!(o["warnings"].as_array().unwrap().iter().any(|w| w.as_str().unwrap().contains("too thin even for automatic detail")), "{o}");

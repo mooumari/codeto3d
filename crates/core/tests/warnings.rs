@@ -18,8 +18,10 @@ fn warnings(r: &Value, path: &str) -> String {
 
 #[test]
 fn the_same_warning_on_several_objects_is_said_once() {
-    // Edges rounded by under one cell, on three objects.
-    let plate = |x: f32, round: f32| json!({"op": "transform", "translate": [x, 0.5, 0], "child": {"op": "box", "size": [0.4, 0.3, 0.2], "round": round}});
+    // Edges rounded by under one cell, on three objects (cut by a big box, so
+    // the grid makes them: a rounded box alone is made from its shape).
+    let plate = |x: f32, round: f32| json!({"op": "transform", "translate": [x, 0.5, 0], "child": {"op": "intersect", "children": [
+        {"op": "box", "size": [0.4, 0.3, 0.2], "round": round}, {"op": "box", "size": [50, 50, 50]}]}});
     let doc = json!({"version": 2, "settings": {"voxelSize": 0.02}, "objects": [
         {"name": "a", "shape": plate(0.0, 0.012)},
         {"name": "b", "shape": plate(1.0, 0.015)},
